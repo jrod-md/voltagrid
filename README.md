@@ -24,7 +24,7 @@ Una microred con dos bahías de carga, panel solar y conexión a la red, control
 
 ## Arquitectura
 
-mermaid
+```mermaid
 flowchart LR
     Pico[Wokwi Pico W<br/>firmware MicroPython] -->|MQTT TLS 8883| EMQX[EMQX Cloud<br/>broker MQTT]
     EMQX --> Puente[Puente Python<br/>backend/puente.py]
@@ -35,7 +35,7 @@ flowchart LR
     Web -.->|comandos| Puente
     Puente -.->|MQTT cmd| EMQX
     EMQX -.->|MQTT cmd| Pico
-
+```
 
 Más detalle en [docs/arquitectura.md](docs/arquitectura.md).
 
@@ -61,19 +61,19 @@ Más detalle en [docs/arquitectura.md](docs/arquitectura.md).
 1. Clonar el repositorio y entrar a la carpeta.
 2. Crear y activar el entorno virtual:
 
-   powershell
+   ```powershell
    python -m venv .venv
    .venv\Scripts\Activate.ps1
    pip install -r requirements-dev.txt
-   
+   ```
 
 3. Copiar `.env.example` a `.env` y completar los datos de EMQX y Adafruit IO.
 4. Copiar `wokwi/config.example.py` a `wokwi/config.py` y completar los datos del Pico.
 5. Arrancar el puente:
 
-   powershell
+   ```powershell
    python -m backend.puente
-   
+   ```
 
 6. Abrir el panel web en http://127.0.0.1:8080.
 7. En Wokwi: crear un proyecto MicroPython Pico W en wokwi.com, pegar el contenido de `wokwi/diagram.json` y subir cada archivo `.py` de `wokwi/` (Wokwi web no admite carpetas; `simple.py` va en la raíz) junto con `config.py`. Darle Play.
@@ -82,26 +82,26 @@ Más detalle en [docs/arquitectura.md](docs/arquitectura.md).
 
 En tres terminales:
 
-powershell
+```powershell
 python herramientas/broker_local.py
+```
 
-
-powershell
+```powershell
 $env:EMQX_HOST="127.0.0.1"; $env:EMQX_PORT="1883"; $env:EMQX_TLS="0"; python -m backend.puente
+```
 
-
-powershell
+```powershell
 python herramientas/simulador.py --local --corte 60:90
-
+```
 
 El simulador usa la misma `logica.py` que el firmware, así que las reglas de reparto y los estados son idénticos.
 
 ## Pruebas
 
-powershell
+```powershell
 pytest
 ruff check .
-
+```
 
 La suite tiene 91 pruebas que cubren lógica, buffer, validación, base de datos, Adafruit, API y puente.
 

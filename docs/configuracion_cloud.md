@@ -11,23 +11,23 @@ Este documento explica cómo dejar listos EMQX Cloud y Adafruit IO para VoltaGri
    - otro para el puente (por ejemplo `usuario_puente`).
 4. Poner las credenciales del Pico en `wokwi/config.py`:
 
-   python
+   ```python
    MQTT_BROKER = "tu-deployment.emqxsl.com"
    MQTT_PORT = 8883
    MQTT_USER = "usuario_pico"
    MQTT_PASSWORD = "..."
    MQTT_SSL = True
-   
+   ```
 
 5. Poner las credenciales del puente en `.env`:
 
-   
+   ```
    EMQX_HOST=tu-deployment.emqxsl.com
    EMQX_PORT=8883
    EMQX_USUARIO=usuario_puente
    EMQX_CLAVE=...
    EMQX_TLS=1
-   
+   ```
 
 **Nota sobre TLS**: el Pico usa TLS sin verificar el certificado del servidor, porque MicroPython en Wokwi no trae el almacén de certificados del sistema. El puente sí verifica el certificado con los certificados del sistema operativo.
 
@@ -51,10 +51,10 @@ Este documento explica cómo dejar listos EMQX Cloud y Adafruit IO para VoltaGri
 
 3. Obtener la **AIO Key** (botón de la llave amarilla) y ponerla en `.env`:
 
-   
+   ```
    AIO_USUARIO=tu_usuario
    AIO_CLAVE=tu_aio_key
-   
+   ```
 
 4. Crear un dashboard llamado **VoltaGrid** con estos bloques:
    - Gauge `solar-kw` (rango 0–6).

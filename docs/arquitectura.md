@@ -15,7 +15,7 @@ Este documento describe cómo está organizado el sistema, cómo se programan lo
 
 ## Componentes
 
-mermaid
+```mermaid
 flowchart LR
     subgraph Dispositivo[Dispositivo - Wokwi Pico W]
         Sensores[Sensores<br/>LDR, pot, DHT22]
@@ -64,7 +64,7 @@ flowchart LR
     Web -.->|comandos| API
     API -.->|MQTT cmd| EMQX
     EMQX -.->|MQTT cmd| Red
-
+```
 
 ## Programación orientada a eventos en el Pico
 
@@ -72,7 +72,7 @@ El firmware sigue una regla simple: **las interrupciones solo anotan qué pasó;
 
 ### Secuencia de un botón
 
-mermaid
+```mermaid
 sequenceDiagram
     participant Btn as Boton (IRQ)
     participant Cola as Cola de eventos
@@ -87,11 +87,11 @@ sequenceDiagram
     Log-->>Loop: eventos (conectado / desconectado)
     Loop->>Act: reles, RGB, buzzer, LCD
     Loop->>MQTT: emitir(evento)
-
+```
 
 ### Secuencia del Timer
 
-mermaid
+```mermaid
 sequenceDiagram
     participant Timer as Timer 1 s
     participant Flag as Bandera tick
@@ -107,7 +107,7 @@ sequenceDiagram
     Loop->>Log: paso(solar, edificio, temp, hum, dt_s)
     Log-->>Loop: eventos
     Loop->>Act: aplicar estado y LCD
-
+```
 
 ### Por qué los handlers solo anotan
 
@@ -117,7 +117,7 @@ sequenceDiagram
 
 ## Máquina de estados de la estación
 
-mermaid
+```mermaid
 stateDiagram-v2
     [*] --> NORMAL
     NORMAL --> LIMITADO: temp >= 45 C o algun carro recibe menos que su tope
@@ -129,7 +129,7 @@ stateDiagram-v2
     LIMITADO --> EMERGENCIA: boton rojo
     FALLA --> EMERGENCIA: boton rojo
     EMERGENCIA --> NORMAL: comando reset
-
+```
 
 En `EMERGENCIA` y `FALLA` todos los relés se abren y nadie carga. La prioridad es EMERGENCIA > FALLA > LIMITADO > NORMAL.
 

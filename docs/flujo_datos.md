@@ -4,7 +4,7 @@ Este documento describe cómo viajan los datos entre el Pico, el broker, el puen
 
 ## Telemetría
 
-mermaid
+```mermaid
 sequenceDiagram
     participant Pico as Pico W
     participant EMQX as EMQX Cloud
@@ -19,11 +19,11 @@ sequenceDiagram
     Puente->>Web: evento SSE
     Note over Puente,AIO: cada 20 s, 7 datos
     Puente->>AIO: solar-kw, edificio-kw, carga-total-kw, bahia-a-soc, bahia-b-soc, temperatura, estado
-
+```
 
 ## Comando desde Adafruit IO
 
-mermaid
+```mermaid
 sequenceDiagram
     participant Dash as Dashboard Adafruit
     participant Feed as Feed comandos
@@ -42,11 +42,11 @@ sequenceDiagram
     EMQX->>Puente: cmd/ack
     Puente->>DB: UPDATE comandos (estado, ts_ack)
     Puente->>Web: evento SSE
-
+```
 
 ## Caída de red y reenvío
 
-mermaid
+```mermaid
 sequenceDiagram
     participant Switch as Switch de red
     participant Pico as Pico W
@@ -67,7 +67,7 @@ sequenceDiagram
         EMQX->>Puente: mensajes reenviados
         Puente->>Web: rellena el hueco del grafico
     end
-
+```
 
 ## Tópicos MQTT
 
@@ -85,46 +85,46 @@ Prefijo `voltagrid/est-01/`. Todos los mensajes son JSON UTF-8, con `ts` en segu
 
 ### telemetria
 
-json
+```json
 {"boot":"a1b2c3d4","seq":42,"ts":1764450000,"sync":1,"rep":0,
  "sol":6.8,"edif":3.2,"lim":11.0,"disp":14.6,"total":11.1,"temp":31.5,"hum":40.0,
  "est":"LIMITADO","modo":"normal",
  "A":{"on":1,"soc":45.2,"kw":7.4,"st":"CARGANDO","kwh":3.10,"kws":2.05},
  "B":{"on":1,"soc":80.1,"kw":3.7,"st":"CARGANDO","kwh":9.80,"kws":4.40}}
-
+```
 
 `sync` = 1 si la hora vino de NTP. `rep` = 1 si el mensaje sale del buffer. `kwh` y `kws` son la energía total y solar de la sesión en curso de esa bahía (0 si está libre).
 
 ### eventos
 
-
+```
 {"boot":"a1b2c3d4","seq":43,"ts":1764450005,"sync":1,"rep":0,
  "tipo":"conectado","bahia":"A","soc_ini":22.5}
-
+```
 
 Tipos permitidos: `arranque`, `conectado`, `desconectado` (con `soc_ini`, `soc_fin`, `kwh`, `kwh_solar`, `min`), `carga_completa`, `emergencia`, `emergencia_liberada`, `falla`, `falla_liberada`, `red_caida`, `red_restaurada` (con `pendientes`), `comando` (con `cmd`, `ok`).
 
 ### estado
 
-
+```
 {"online":true,"boot":"a1b2c3d4","ts":1764450000}
-
+```
 
 Al conectar se publica retenido con `online:true`. El testamento LWT publica `{"online":false}` si el Pico se desconecta sin avisar.
 
 ### cmd
 
-
+```
 {"id":"c-1764450000-7","cmd":"pausar","bahia":"A"}
-
+```
 
 Comandos válidos: `pausar`/`reanudar` (con `bahia`), `limite` (con `valor` 3–22), `modo` (con `valor` `normal` o `solar`), `reset`, `ping`.
 
 ### cmd/ack
 
-
+```
 {"id":"c-1764450000-7","ok":true,"detalle":"Bahía A pausada","ts":1764450001}
-
+```
 
 Comando desconocido o inválido responde con `ok:false`.
 

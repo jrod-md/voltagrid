@@ -91,17 +91,17 @@ Exposición de 8 a 10 minutos para 5 personas, con demo en vivo. Cada persona ha
 
 Si no hay internet en el aula, se usa el simulador y el broker local:
 
-powershell
+```powershell
 python herramientas/broker_local.py
+```
 
-
-powershell
+```powershell
 $env:EMQX_HOST="127.0.0.1"; $env:EMQX_PORT="1883"; $env:EMQX_TLS="0"; python -m backend.puente
+```
 
-
-powershell
+```powershell
 python herramientas/simulador.py --local --corte 60:90
-
+```
 
 El simulador usa la misma `logica.py` que el firmware, así que la demo es idéntica aunque no haya Wokwi ni EMQX.
 
