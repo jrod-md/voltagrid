@@ -230,7 +230,7 @@ class Simulador:
         if not self.corte:
             return
         inicio, fin = self.corte
-        if not self.caido and t >= inicio:
+        if not self.caido and inicio <= t < fin:
             self.caido = True
             self.emitir_evento({"tipo": "red_caida"})
         elif self.caido and t >= fin:
