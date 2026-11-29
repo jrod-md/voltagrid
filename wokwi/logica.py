@@ -183,6 +183,8 @@ class Bahia:
         self.kw = 0.0
         self.pausada = False
         self.soc = 0.0
+        self.kwh = 0.0
+        self.kwh_solar = 0.0
         self.estado = "LIBRE"
         return resumen
 
@@ -192,7 +194,15 @@ class Bahia:
             on = 1
         else:
             on = 0
-        return {"on": on, "soc": round(self.soc, 1), "kw": self.kw, "st": self.estado}
+        # kwh/kws: energía de la sesión en curso (total y solar), para la web y el resumen.
+        return {
+            "on": on,
+            "soc": round(self.soc, 1),
+            "kw": self.kw,
+            "st": self.estado,
+            "kwh": round(self.kwh, 2),
+            "kws": round(self.kwh_solar, 2),
+        }
 
 
 def _linea_bahia(bahia):

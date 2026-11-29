@@ -109,10 +109,11 @@ Prefijo `voltagrid/est-01/`. Todos los mensajes JSON UTF-8, `ts` en segundos epo
 {"boot":"a1b2c3d4","seq":42,"ts":1764450000,"sync":1,"rep":0,
  "sol":6.8,"edif":3.2,"lim":11.0,"disp":14.6,"total":11.1,"temp":31.5,"hum":40.0,
  "est":"LIMITADO","modo":"normal",
- "A":{"on":1,"soc":45.2,"kw":7.4,"st":"CARGANDO"},
- "B":{"on":1,"soc":80.1,"kw":3.7,"st":"CARGANDO"}}
+ "A":{"on":1,"soc":45.2,"kw":7.4,"st":"CARGANDO","kwh":3.10,"kws":2.05},
+ "B":{"on":1,"soc":80.1,"kw":3.7,"st":"CARGANDO","kwh":9.80,"kws":4.40}}
 ```
 `sync` = 1 si la hora vino de NTP. `rep` = 1 si el mensaje sale del buffer (se reenvía tras una caída).
+`kwh`/`kws` = energía total/solar de la sesión en curso de esa bahía (0 si libre).
 
 **eventos** — `{"boot","seq","ts","sync","rep","tipo","bahia"?, ...extra}`. Tipos permitidos:
 `arranque`, `conectado`, `desconectado` (extra: `soc_ini`, `soc_fin`, `kwh`, `kwh_solar`, `min` = minutos simulados),
