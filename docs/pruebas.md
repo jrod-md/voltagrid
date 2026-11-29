@@ -24,11 +24,23 @@ Suite completa: `pytest` → 91 pruebas, todas pasan; `ruff check .` sin errores
 | Comando "Pausar A" desde la web | Pulsar el botón en el panel web | Ack "Bahía A pausada" en menos de 1 s |
 | Panel web en dos tamaños | Navegador a 1440 px y 375 px | Se ve correctamente en ambos |
 
+## Prueba real de punta a punta
+
+Wokwi for VS Code (Pico W, MicroPython 1.29) conectado al EMQX Cloud real por TLS 8883, con el puente guardando en SQLite y enviando a Adafruit IO.
+
+| Qué se probó | Cómo | Resultado |
+|---|---|---|
+| Pico de Wokwi conectado a EMQX Cloud | Arrancar el firmware y escuchar `voltagrid/#` | `online:true`, evento `arranque` y telemetría cada 5 s |
+| Puente hacia SQLite y Adafruit IO | Revisar la base y el `last_value` de cada feed | 26 lecturas en 3 min; los 10 feeds actualizados |
+| Comando desde la web | `POST /api/comando` con `limite 15` | Ack "Límite de red 15.0 kW" en 1 s, con `ts_ack` en SQLite |
+| Comando desde Adafruit IO | Valor `pausar_A` en el feed `comandos` | Ack "Bahía A pausada" en 2 s, origen `adafruit` |
+| Paro de emergencia | Botón rojo | Evento `emergencia` y estado `EMERGENCIA` |
+| Testamento LWT | Switch a la izquierda (cierra el socket sin DISCONNECT) | El broker publicó `online:false` 2 s después |
+| Caída de red y reenvío con hora original | Switch a la izquierda y luego a la derecha | `red_caida` con hora 12:05:38 llegó a las 12:05:56 con `rep:1`; 23 lecturas reenviadas y ninguna duplicada |
+| Hora sin NTP | Firmware relanzado sin reiniciar la simulación (NTP da `ETIMEDOUT`) | Mensajes con `sync:0` y el puente usa la hora de llegada; el Pico reintenta NTP cada 60 s |
+
 ## Pendiente
 
 | Qué falta | Cómo se hará |
 |---|---|
-| Wokwi conectado a EMQX Cloud con TLS | Configurar `wokwi/config.py` con el deployment real y probar la conexión |
-| Adafruit IO con la cuenta del proyecto | Crear los 10 feeds y el dashboard, y verificar el envío |
-| Testamento LWT en EMQX real | Apagar el Pico sin DISCONNECT y verificar `online:false` |
-| Capturas finales | Tomar capturas del circuito, del dashboard y del panel web |
+| Capturas del dashboard de Adafruit y del panel web | Tomarlas cuando el panel web esté rediseñado |

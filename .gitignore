@@ -5,10 +5,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# Secretos (NUNCA se commitean)
+# Secretos
 .env
 .env.*
-!.env.example
 wokwi/config.py
 *.pem
 *.crt
@@ -22,3 +21,6 @@ buffer.tmp
 
 # Entregables comprimidos (van a Teams)
 *.zip
+
+# Firmware MicroPython para Wokwi VS Code (se descarga aparte)
+*.uf2
