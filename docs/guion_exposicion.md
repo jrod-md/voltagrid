@@ -2,6 +2,8 @@
 
 Exposición de 8 a 10 minutos para 5 personas, con demo en vivo. Cada persona habla en lenguaje simple, sin leer código, y muestra en pantalla lo que dice.
 
+Equipo: Alexander Aguilar, Jhezrrel Delgado, Rachel Mejía, Rubén Spagniolo y José Rodríguez. El grupo asigna quién toma cada parte.
+
 ## Persona 1 — Problema y circuito
 
 **Qué dice:**

@@ -135,10 +135,12 @@ En `requirements-dev.txt` (además de las anteriores):
 
 ## Equipo
 
-| Integrante | Parte en la exposición |
-|---|---|
-| Integrante 1 | Circuito y sensores |
-| Integrante 2 | Firmware orientado a eventos y reglas |
-| Integrante 3 | MQTT y resiliencia sin red |
-| Integrante 4 | Base de datos e históricos |
-| Integrante 5 | Nube, web y demo |
+Desarrollo de Software VIII — Universidad Tecnológica de Panamá.
+
+- Alexander Aguilar
+- Jhezrrel Delgado
+- Rachel Mejía
+- Rubén Spagniolo
+- José Rodríguez
+
+El reparto de la exposición (circuito, firmware, MQTT, base de datos, nube y demo) está en [docs/guion_exposicion.md](docs/guion_exposicion.md).
