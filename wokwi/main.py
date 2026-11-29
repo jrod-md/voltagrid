@@ -7,14 +7,13 @@ import gc
 import os
 import time
 
-from machine import I2C, Pin
-
 import config
 import logica
 from actuadores import Actuadores
 from buffer import Buffer
 from entradas import Entradas, Reloj
 from lcd import LCD
+from machine import I2C, Pin
 from red import Red
 from sensores import Sensores
 
@@ -83,9 +82,8 @@ def enviar_telemetria(ahora_ms):
     datos = estacion.telemetria()
     for clave in datos:
         mensaje[clave] = datos[clave]
-    if red.conectado:
-        red.publicar("telemetria", mensaje, qos=0)
-    else:
+    # Si no hay red, o el envío falla a mitad de camino, la lectura no se pierde.
+    if not red.publicar("telemetria", mensaje, qos=0):
         buffer.guardar("telemetria", mensaje)
 
 

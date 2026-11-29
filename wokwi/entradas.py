@@ -1,10 +1,10 @@
 # Entradas con interrupcion y reloj de tick (seccion 2 del contrato).
 # Los handlers SOLO anotan (nombre, ticks_ms): nada de hardware ni prints aqui.
 
-import machine
 import time
 
 import config
+import machine
 
 _MS_ANTIRREBOTE_BOTON = 250
 _MS_ANTIRREBOTE_SWITCH = 100

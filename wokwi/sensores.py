@@ -2,11 +2,10 @@
 
 import time
 
-import dht
-from machine import ADC, Pin
-
 import config
+import dht
 import logica
+from machine import ADC, Pin
 
 # El DHT22 no soporta mas de una medida cada 2 s: se cachea el ultimo valor.
 _MS_DHT = 2000

@@ -3,9 +3,8 @@
 
 import time
 
-from machine import Pin, PWM
-
 import config
+from machine import PWM, Pin
 
 _CICLO_RGB_MS = 500
 _MS_PITIDO_CORTO = 80

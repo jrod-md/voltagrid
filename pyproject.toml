@@ -10,3 +10,7 @@ target-version = "py311"
 # por eso se usa un set de reglas básico (errores reales, imports, bugbear).
 select = ["E", "F", "W", "I", "B"]
 ignore = ["B007"]
+
+[tool.ruff.lint.isort]
+# Módulos propios de MicroPython (no existen en CPython).
+known-third-party = ["machine", "dht", "network", "ntptime", "ujson", "micropython"]
