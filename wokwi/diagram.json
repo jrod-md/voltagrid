@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "author": "VoltaGrid - DS8 UTP",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-pi-pico-w", "id": "pico", "top": 0, "left": 0, "attrs": { "env": "micropython-20260406-v1.28.0" } },
+    { "type": "wokwi-photoresistor-sensor", "id": "ldr", "top": -140, "left": -330, "attrs": { "lux": "50" } },
+    { "type": "wokwi-potentiometer", "id": "pot", "top": -150, "left": -60, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "dht", "top": -170, "left": 120, "attrs": { "temperature": "28", "humidity": "45" } },
+    { "type": "wokwi-pushbutton", "id": "btn_a", "top": 40, "left": -300, "attrs": { "color": "green", "label": "Carro A" } },
+    { "type": "wokwi-pushbutton", "id": "btn_b", "top": 110, "left": -300, "attrs": { "color": "blue", "label": "Carro B" } },
+    { "type": "wokwi-pushbutton", "id": "btn_paro", "top": 180, "left": -300, "attrs": { "color": "red", "label": "PARO" } },
+    { "type": "wokwi-slide-switch", "id": "sw_red", "top": 250, "left": -280, "attrs": { "value": "1" } },
+    { "type": "wokwi-relay-module", "id": "rele_a", "top": 20, "left": 260, "attrs": {} },
+    { "type": "wokwi-relay-module", "id": "rele_b", "top": 100, "left": 260, "attrs": {} },
+    { "type": "wokwi-rgb-led", "id": "rgb", "top": 180, "left": 280, "attrs": { "common": "cathode" } },
+    { "type": "wokwi-buzzer", "id": "buzzer", "top": 250, "left": 330, "attrs": { "volume": "0.1" } },
+    { "type": "wokwi-lcd1602", "id": "lcd", "top": 320, "left": -40, "attrs": { "pins": "i2c" } }
+  ],
+  "connections": [
+    [ "pico:GP0", "$serialMonitor:RX", "", [] ],
+    [ "pico:GP1", "$serialMonitor:TX", "", [] ],
+
+    [ "ldr:AO", "pico:GP26", "orange", [] ],
+    [ "ldr:VCC", "pico:3V3", "red", [] ],
+    [ "ldr:GND", "pico:GND.8", "black", [] ],
+
+    [ "pot:SIG", "pico:GP27", "orange", [] ],
+    [ "pot:VCC", "pico:3V3", "red", [] ],
+    [ "pot:GND", "pico:GND.8", "black", [] ],
+
+    [ "dht:SDA", "pico:GP15", "green", [] ],
+    [ "dht:VCC", "pico:3V3", "red", [] ],
+    [ "dht:GND", "pico:GND.7", "black", [] ],
+
+    [ "btn_a:1.r", "pico:GP10", "green", [] ],
+    [ "btn_a:2.r", "pico:GND.3", "black", [] ],
+    [ "btn_b:1.r", "pico:GP11", "blue", [] ],
+    [ "btn_b:2.r", "pico:GND.3", "black", [] ],
+    [ "btn_paro:1.r", "pico:GP12", "red", [] ],
+    [ "btn_paro:2.r", "pico:GND.4", "black", [] ],
+
+    [ "sw_red:2", "pico:GP9", "violet", [] ],
+    [ "sw_red:1", "pico:GND.2", "black", [] ],
+
+    [ "rele_a:IN", "pico:GP16", "blue", [] ],
+    [ "rele_a:VCC", "pico:VBUS", "red", [] ],
+    [ "rele_a:GND", "pico:GND.5", "black", [] ],
+    [ "rele_b:IN", "pico:GP17", "blue", [] ],
+    [ "rele_b:VCC", "pico:VBUS", "red", [] ],
+    [ "rele_b:GND", "pico:GND.5", "black", [] ],
+
+    [ "rgb:R", "pico:GP18", "red", [] ],
+    [ "rgb:G", "pico:GP19", "green", [] ],
+    [ "rgb:B", "pico:GP20", "blue", [] ],
+    [ "rgb:COM", "pico:GND.6", "black", [] ],
+
+    [ "buzzer:1", "pico:GP21", "purple", [] ],
+    [ "buzzer:2", "pico:GND.6", "black", [] ],
+
+    [ "lcd:SDA", "pico:GP4", "green", [] ],
+    [ "lcd:SCL", "pico:GP5", "yellow", [] ],
+    [ "lcd:VCC", "pico:VBUS", "red", [] ],
+    [ "lcd:GND", "pico:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VoltaGrid · Estación de carga</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f14'/%3E%3Cpath d='M18 4 8 18h7l-2 10 10-14h-7z' fill='%233ddc97'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <!-- Banners de estado crítico: aparecen solo cuando hacen falta -->
+  <div id="banner-emergencia" class="banner banner--peligro" hidden>
+    <strong>Paro de emergencia</strong>
+    <span>La carga está detenida en las dos bahías.</span>
+    <button class="btn btn--claro" data-cmd="reset">Liberar emergencia</button>
+  </div>
+  <div id="banner-falla" class="banner banner--peligro" hidden>
+    <strong>Falla por temperatura</strong>
+    <span id="banner-falla-texto">El cargador se apagó para protegerse. Vuelve solo al enfriarse.</span>
+  </div>
+  <div id="banner-offline" class="banner banner--aviso" hidden>
+    <strong>Estación sin conexión</strong>
+    <span>El Pico W sigue controlando la carga y guarda los datos; llegarán al volver internet.</span>
+  </div>
+
+  <header class="cabecera">
+    <div class="marca">
+      <svg class="marca__logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M18 4 8 18h7l-2 10 10-14h-7z"/></svg>
+      <div>
+        <h1>VoltaGrid</h1>
+        <p class="sub">Estación Norte · <span id="dispositivo">est-01</span> · 2 bahías + solar</p>
+      </div>
+    </div>
+    <div class="cabecera__estado">
+      <span id="pill-pico" class="pill"><i></i><span>Pico W</span></span>
+      <span id="pill-stream" class="pill"><i></i><span>En vivo</span></span>
+      <span id="chip-modo" class="chip">Modo normal</span>
+      <span id="chip-estado" class="estado estado--normal">NORMAL</span>
+    </div>
+  </header>
+
+  <main class="rejilla">
+    <!-- Gemelo digital: flujo de energía -->
+    <section class="panel panel--flujo" aria-labelledby="t-flujo">
+      <div class="panel__titulo">
+        <h2 id="t-flujo">Flujo de energía</h2>
+        <span class="nota" id="nota-actualizado">esperando datos…</span>
+      </div>
+      <svg id="flujo" viewBox="0 0 760 320" role="img" aria-label="Flujo de energía desde el sol y la red hacia las dos bahías">
+        <defs>
+          <symbol id="ico-carro" viewBox="0 0 64 28"><path d="M6 20c-2 0-4-1-4-4v-3c0-2 1-3 3-3l7-1 8-6c1-1 3-2 5-2h14c3 0 5 1 7 3l6 5 6 1c2 0 4 2 4 4v2c0 3-2 4-4 4h-3a6 6 0 0 0-12 0H23a6 6 0 0 0-12 0H6zm11-2a4 4 0 1 1 0 .1zm28 0a4 4 0 1 1 0 .1zM24 4l-6 5h14V4h-8zm11 0v5h15l-4-4c-1-1-2-1-3-1h-8z"/></symbol>
+        </defs>
+        <!-- Rutas (el grosor y la velocidad dependen de los kW reales) -->
+        <path id="ruta-sol" class="ruta ruta--sol" d="M190 70 C 250 70, 250 150, 300 155"/>
+        <path id="ruta-red" class="ruta ruta--red" d="M190 250 C 250 250, 250 170, 300 165"/>
+        <path id="ruta-a" class="ruta ruta--carga" d="M460 155 C 510 150, 510 70, 570 70"/>
+        <path id="ruta-b" class="ruta ruta--carga" d="M460 165 C 510 170, 510 250, 570 250"/>
+
+        <g class="nodo nodo--sol" transform="translate(20 25)">
+          <rect width="170" height="90" rx="14"/>
+          <g id="sol-icono" transform="translate(30 45)">
+            <circle r="11"/>
+            <g class="rayos"><path d="M0-20v-5M0 20v5M-20 0h-5M20 0h5M14-14l4-4M-14 14l-4 4M14 14l4 4M-14-14l-4-4"/></g>
+          </g>
+          <text x="62" y="35" class="nodo__etq">Solar</text>
+          <text x="62" y="64" class="nodo__val"><tspan id="v-sol">0.0</tspan><tspan class="u"> kW</tspan></text>
+        </g>
+
+        <g class="nodo nodo--red" transform="translate(20 205)">
+          <rect width="170" height="90" rx="14"/>
+          <g transform="translate(30 46)" class="torre"><path d="M0-22 -12 22M0-22 12 22M-8 0h16M-11 12h22M-6-10h12"/></g>
+          <text x="62" y="30" class="nodo__etq">Red eléctrica</text>
+          <text x="62" y="58" class="nodo__val"><tspan id="v-red">0.0</tspan><tspan class="u"> / </tspan><tspan id="v-lim" class="u">11</tspan><tspan class="u"> kW</tspan></text>
+          <text x="62" y="78" class="nodo__mini">edificio <tspan id="v-edif">0.0</tspan> kW</text>
+        </g>
+
+        <g class="nodo nodo--hub" transform="translate(300 110)">
+          <rect width="160" height="100" rx="16"/>
+          <text x="80" y="34" class="nodo__etq" text-anchor="middle">Pico W</text>
+          <text x="80" y="64" class="nodo__val" text-anchor="middle"><tspan id="v-total">0.0</tspan><tspan class="u"> kW</tspan></text>
+          <text x="80" y="84" class="nodo__mini" text-anchor="middle">de <tspan id="v-disp">0.0</tspan> disponibles</text>
+        </g>
+
+        <g class="nodo nodo--bahia" id="nodo-A" transform="translate(570 25)">
+          <rect width="170" height="90" rx="14"/>
+          <use href="#ico-carro" x="14" y="16" width="52" height="23" class="carro"/>
+          <text x="80" y="32" class="nodo__etq">Bahía A</text>
+          <text x="80" y="60" class="nodo__val"><tspan id="v-kw-A">0.0</tspan><tspan class="u"> kW</tspan></text>
+          <rect x="14" y="70" width="142" height="8" rx="4" class="bateria__fondo"/>
+          <rect x="14" y="70" width="0" height="8" rx="4" class="bateria__nivel" id="v-bar-A"/>
+        </g>
+
+        <g class="nodo nodo--bahia" id="nodo-B" transform="translate(570 205)">
+          <rect width="170" height="90" rx="14"/>
+          <use href="#ico-carro" x="14" y="16" width="52" height="23" class="carro"/>
+          <text x="80" y="32" class="nodo__etq">Bahía B</text>
+          <text x="80" y="60" class="nodo__val"><tspan id="v-kw-B">0.0</tspan><tspan class="u"> kW</tspan></text>
+          <rect x="14" y="70" width="142" height="8" rx="4" class="bateria__fondo"/>
+          <rect x="14" y="70" width="0" height="8" rx="4" class="bateria__nivel" id="v-bar-B"/>
+        </g>
+      </svg>
+
+      <!-- Presupuesto de potencia: el algoritmo de reparto a la vista -->
+      <div class="presupuesto" aria-label="Presupuesto de potencia">
+        <div class="presupuesto__barra" id="barra-presupuesto">
+          <span class="seg seg--sol" id="seg-sol"></span>
+          <span class="seg seg--red" id="seg-red"></span>
+          <span class="seg seg--libre" id="seg-libre"></span>
+        </div>
+        <div class="presupuesto__leyenda">
+          <span><i class="pt pt--sol"></i>Solar a carros <b id="l-sol">0.0</b> kW</span>
+          <span><i class="pt pt--red"></i>Red a carros <b id="l-red">0.0</b> kW</span>
+          <span><i class="pt pt--libre"></i>Sin usar <b id="l-libre">0.0</b> kW</span>
+          <span class="presupuesto__regla">Nunca se pasa del límite de la red</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bahías -->
+    <section class="panel panel--bahias" aria-label="Bahías de carga">
+      <article class="bahia" id="card-A">
+        <header><h2>Bahía A</h2><span class="tag" id="st-A">LIBRE</span></header>
+        <div class="bahia__soc"><span id="soc-A">--</span><small>%</small></div>
+        <div class="bateria"><div class="bateria__llenado" id="fill-A"></div></div>
+        <dl class="datos">
+          <div><dt>Potencia</dt><dd><span id="kw-A">0.0</span> kW</dd></div>
+          <div><dt>Esta sesión</dt><dd><span id="kwh-A">0.0</span> kWh</dd></div>
+          <div><dt>Solar</dt><dd><span id="pct-A">0</span> %</dd></div>
+          <div><dt>Lleno en</dt><dd id="eta-A">—</dd></div>
+        </dl>
+        <div class="bahia__acciones">
+          <button class="btn" data-cmd="pausar" data-bahia="A">Pausar</button>
+          <button class="btn" data-cmd="reanudar" data-bahia="A">Reanudar</button>
+        </div>
+      </article>
+      <article class="bahia" id="card-B">
+        <header><h2>Bahía B</h2><span class="tag" id="st-B">LIBRE</span></header>
+        <div class="bahia__soc"><span id="soc-B">--</span><small>%</small></div>
+        <div class="bateria"><div class="bateria__llenado" id="fill-B"></div></div>
+        <dl class="datos">
+          <div><dt>Potencia</dt><dd><span id="kw-B">0.0</span> kW</dd></div>
+          <div><dt>Esta sesión</dt><dd><span id="kwh-B">0.0</span> kWh</dd></div>
+          <div><dt>Solar</dt><dd><span id="pct-B">0</span> %</dd></div>
+          <div><dt>Lleno en</dt><dd id="eta-B">—</dd></div>
+        </dl>
+        <div class="bahia__acciones">
+          <button class="btn" data-cmd="pausar" data-bahia="B">Pausar</button>
+          <button class="btn" data-cmd="reanudar" data-bahia="B">Reanudar</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Indicadores del día -->
+    <section class="kpis" aria-label="Indicadores de hoy">
+      <div class="kpi"><span class="kpi__etq">Energía entregada hoy</span><span class="kpi__val"><b id="k-kwh">0.0</b> kWh</span></div>
+      <div class="kpi"><span class="kpi__etq">De origen solar</span><span class="kpi__val"><b id="k-pct">0</b> %</span></div>
+      <div class="kpi"><span class="kpi__etq">CO₂ evitado</span><span class="kpi__val"><b id="k-co2">0.0</b> kg</span></div>
+      <div class="kpi"><span class="kpi__etq">Ahorro frente a la red</span><span class="kpi__val">$<b id="k-ahorro">0.00</b></span></div>
+    </section>
+
+    <!-- Histórico (SQLite) -->
+    <section class="panel panel--grafico" aria-labelledby="t-grafico">
+      <div class="panel__titulo">
+        <h2 id="t-grafico">Histórico</h2>
+        <div class="segmentado" role="group" aria-label="Ventana de tiempo">
+          <button class="activo" data-min="15">15 min</button>
+          <button data-min="60">1 h</button>
+          <button data-min="360">6 h</button>
+        </div>
+      </div>
+      <svg id="grafico" viewBox="0 0 760 240" preserveAspectRatio="none" role="img" aria-label="Potencia solar, edificio y carga en el tiempo"></svg>
+      <div class="grafico__leyenda">
+        <span><i class="ln ln--sol"></i>Solar</span>
+        <span><i class="ln ln--edif"></i>Edificio</span>
+        <span><i class="ln ln--carga"></i>Carga a carros</span>
+        <span><i class="pt pt--rep"></i>Llegó del buffer tras una caída</span>
+      </div>
+    </section>
+
+    <!-- Control remoto -->
+    <section class="panel panel--control" aria-labelledby="t-control">
+      <div class="panel__titulo"><h2 id="t-control">Control remoto</h2><span class="nota">También desde Adafruit IO</span></div>
+      <label class="campo" for="limite">
+        <span>Límite de la red <b><span id="limite-val">11</span> kW</b></span>
+        <input type="range" id="limite" min="3" max="22" step="0.5" value="11">
+      </label>
+      <button class="btn btn--primario" id="aplicar-limite">Aplicar límite</button>
+      <div class="interruptor">
+        <span>Solo energía solar</span>
+        <button class="switch" id="modo-solar" role="switch" aria-checked="false" aria-label="Modo solo solar"><i></i></button>
+      </div>
+      <ul class="comandos" id="lista-comandos" aria-label="Últimos comandos"></ul>
+    </section>
+
+    <!-- Eventos -->
+    <section class="panel panel--eventos" aria-labelledby="t-eventos">
+      <div class="panel__titulo"><h2 id="t-eventos">Eventos</h2><span class="nota">interrupciones del Pico, en vivo</span></div>
+      <ol class="eventos" id="eventos"></ol>
+    </section>
+
+    <!-- Sesiones -->
+    <section class="panel panel--sesiones" aria-labelledby="t-sesiones">
+      <div class="panel__titulo"><h2 id="t-sesiones">Sesiones de carga</h2><span class="nota">guardadas en SQLite</span></div>
+      <div class="tabla-scroll">
+        <table class="tabla">
+          <thead><tr><th>Bahía</th><th>Batería</th><th>Energía</th><th>Solar</th><th>Duración</th><th>Fin</th></tr></thead>
+          <tbody id="sesiones"><tr><td colspan="6" class="vacio">Aún no hay sesiones terminadas. Desconecta un carro para cerrar una.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    Valores de potencia y batería simulados a partir de los sensores de Wokwi (1 s real = 2 min de carga).
+    Proyecto final · Desarrollo de Software VIII · UTP
+  </footer>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

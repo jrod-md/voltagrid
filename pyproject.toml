@@ -1,0 +1,16 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# wokwi/ es MicroPython: se evitan f-strings complejas y helpers que no existen allí,
+# por eso se usa un set de reglas básico (errores reales, imports, bugbear).
+select = ["E", "F", "W", "I", "B"]
+ignore = ["B007"]
+
+[tool.ruff.lint.isort]
+# Módulos propios de MicroPython (no existen en CPython).
+known-third-party = ["machine", "dht", "network", "ntptime", "ujson", "micropython"]
