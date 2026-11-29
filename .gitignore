@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secretos (NUNCA se commitean)
+.env
+.env.*
+!.env.example
+wokwi/config.py
+*.pem
+*.crt
+
+# Base de datos local y buffer del simulador
+datos/
+*.db
+*.sqlite3
+buffer.jsonl
+buffer.tmp
+
+# Entregables comprimidos (van a Teams)
+*.zip

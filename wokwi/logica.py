@@ -320,7 +320,8 @@ class Estacion:
         self.edificio = edificio
         if temp is not None:
             self.temp = temp
-        self.hum = hum
+        if hum is not None:
+            self.hum = hum
         if not self.falla and self.temp >= TEMP_FALLA_C:
             self.falla = True
             eventos.append({"tipo": "falla", "temp": round(self.temp, 1)})
