@@ -116,7 +116,7 @@ La suite tiene 91 pruebas que cubren lógica, buffer, validación, base de datos
 ## Limitaciones honestas
 
 - Las potencias y la batería son **simuladas** a partir de los sensores de Wokwi. La escala es 1 s real = 2 min de carga simulados.
-- Wokwi simula el WiFi: no hay radio real ni NTP real.
+- Wokwi simula el WiFi (red `Wokwi-GUEST`): no hay radio real; la hora sí se sincroniza por NTP.
 - El plan gratis de Adafruit IO permite 30 datos/min, por eso la telemetría hacia Adafruit va cada 20 s.
 - El panel web es local (127.0.0.1), no está publicado en internet.
 

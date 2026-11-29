@@ -112,7 +112,7 @@ sequenceDiagram
 ### Por qué los handlers solo anotan
 
 - Una interrupción debe durar microsegundos: si el handler hace E/S (I2C del LCD, PWM del buzzer, red) puede perder otros eventos o bloquear el sistema.
-- El antirrebote (250 ms en botones, 100 ms en el switch) se resuelve en el handler anotando el tiempo, y el bucle descarta los rebotes.
+- El antirrebote (250 ms en botones, 100 ms en el switch) se resuelve en el mismo handler: compara con el último instante anotado y, si es un rebote, no anota nada.
 - Toda la lógica de decisión vive en `logica.py`, que es puro Python y corre igual en CPython y MicroPython. Eso permite probarla con pytest y reutilizarla en el simulador.
 
 ## Máquina de estados de la estación

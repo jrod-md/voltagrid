@@ -4,15 +4,17 @@ Fecha: 29 de noviembre de 2026.
 
 ## Verificado
 
+Suite completa: `pytest` → 91 pruebas, todas pasan; `ruff check .` sin errores.
+
 | Qué se probó | Cómo | Resultado |
 |---|---|---|
-| Lógica de reparto, aceptación del carro, simulación de batería y máquina de estados | 91 pruebas pytest sobre `logica.py` | Todas pasan |
-| Buffer local: guardar, tope de 300 líneas, escritura atómica y reenvío en lotes | 91 pruebas pytest sobre `buffer.py` | Todas pasan |
-| Validación de mensajes entrantes y lista blanca de comandos | 91 pruebas pytest sobre `validacion.py` | Todas pasan |
-| Base de datos: inserción, deduplicación por `(dispositivo, boot, seq)` y consultas | 91 pruebas pytest sobre `db.py` | Todas pasan |
-| Cliente de Adafruit IO: cola con cupo 25/min y prioridad a eventos | 91 pruebas pytest sobre `adafruit.py` | Todas pasan |
-| API JSON y servidor web | 91 pruebas pytest sobre `api.py` | Todas pasan |
-| Puente: suscripción, validación, guardado y reenvío | 91 pruebas pytest sobre `puente.py` | Todas pasan |
+| Lógica de reparto, aceptación del carro, simulación de batería y máquina de estados | pytest `tests/test_logica.py` | Todas pasan |
+| Buffer local: guardar, tope de 300 líneas, escritura atómica y reenvío en lotes | pytest `tests/test_buffer.py` | Todas pasan |
+| Validación de mensajes entrantes y lista blanca de comandos | pytest `tests/test_validacion.py` | Todas pasan |
+| Base de datos: inserción, deduplicación por `(dispositivo, boot, seq)` y consultas | pytest `tests/test_db.py` | Todas pasan |
+| Cliente de Adafruit IO: cola con cupo 25/min y prioridad a eventos | pytest `tests/test_adafruit.py` | Todas pasan |
+| API JSON y servidor web | pytest `tests/test_api.py` | Todas pasan |
+| Puente: suscripción, validación, guardado y reenvío | pytest `tests/test_puente.py` | Todas pasan |
 | Escritura de archivo y `os.rename` atómico en MicroPython | Wokwi Pico W MicroPython 1.28 | Funciona |
 | Timer periódico e interrupciones de hardware | Wokwi Pico W MicroPython 1.28 | Funcionan |
 | Arranque completo del firmware sin red | Wokwi: firmware completo arranca | LCD muestra `Sol1.5 Edif0.0` / `NORMAL *` |
