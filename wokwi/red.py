@@ -20,6 +20,9 @@ import config
 # Estado retenido: el LWT lo publica el broker si el Pico se cae sin avisar.
 _ESTADO_OFFLINE = '{"online":false}'
 
+# Si el NTP falla al conectar, se reintenta con esta pausa mientras haya enlace.
+_REINTENTO_NTP_MS = 60_000
+
 
 def _sufijo_aleatorio():
     """4 hex aleatorios para que el client_id no se repita tras un reinicio."""
@@ -40,6 +43,7 @@ class Red:
         self._cliente = None
         self._wlan = None
         self._ultimo_ping = 0
+        self._ultimo_ntp = 0
 
     def _abrir_wifi(self):
         """Unico punto bloqueante del firmware, y solo al intentar conectar."""
@@ -62,12 +66,7 @@ class Red:
             if not self._wlan or not self._wlan.isconnected():
                 if not self._abrir_wifi():
                     return False
-            if not self.sync:
-                try:
-                    ntptime.settime()
-                    self.sync = True
-                except Exception:
-                    pass  # sin hora NTP el ts no sera epoch, pero se sigue
+            self._sincronizar_hora()
             self._cliente = MQTTClient(
                 config.DISPOSITIVO + "-" + _sufijo_aleatorio(),
                 config.MQTT_BROKER,
@@ -95,6 +94,18 @@ class Red:
             self._caida()
             return False
 
+    def _sincronizar_hora(self):
+        """Pone la hora por NTP. Sin ella se sigue, pero los mensajes van con
+        sync=0 y el puente usa la hora de llegada en vez del ts del Pico."""
+        if self.sync:
+            return
+        self._ultimo_ntp = time.ticks_ms()
+        try:
+            ntptime.settime()
+            self.sync = True
+        except Exception as error:
+            print("red: NTP fallo ({}), se reintenta".format(error))
+
     def publicar(self, sufijo, datos, qos=0, retain=False):
         """Publica un dict como JSON. False si no hay enlace o falla."""
         if not self.conectado:
@@ -119,6 +130,9 @@ class Red:
             if time.ticks_diff(time.ticks_ms(), self._ultimo_ping) >= limite:
                 self._cliente.ping()
                 self._ultimo_ping = time.ticks_ms()
+            espera_ntp = time.ticks_diff(time.ticks_ms(), self._ultimo_ntp)
+            if not self.sync and espera_ntp >= _REINTENTO_NTP_MS:
+                self._sincronizar_hora()
         except Exception as error:
             print("red: enlace perdido ({})".format(error))
             self._caida()

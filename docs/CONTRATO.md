@@ -17,7 +17,7 @@ Todo valor "kW" o "kWh" es **simulado** a partir de los sensores de Wokwi (se di
 | Sensor (IRQ) | `wokwi-pushbutton` verde | GP10 | Conectar/desconectar carro en bahía A (alterna) |
 | Sensor (IRQ) | `wokwi-pushbutton` azul | GP11 | Conectar/desconectar carro en bahía B (alterna) |
 | Sensor (IRQ) | `wokwi-pushbutton` rojo | GP12 | Paro de emergencia |
-| Sensor (IRQ) | `wokwi-slide-switch` | GP9 | Enlace de red: arriba = con internet, abajo = simula caída |
+| Sensor (IRQ) | `wokwi-slide-switch` | GP9 | Enlace de red: derecha = con internet, izquierda = simula caída |
 | Actuador | `wokwi-relay-module` | GP16 | Contactor bahía A |
 | Actuador | `wokwi-relay-module` | GP17 | Contactor bahía B |
 | Actuador | `wokwi-rgb-led` (cátodo común) | GP18 R, GP19 G, GP20 B | Estado de la estación |
@@ -136,7 +136,7 @@ Prefijo `voltagrid/est-01/`. Todos los mensajes JSON UTF-8, `ts` en segundos epo
 
 ## 6. Resiliencia local (`wokwi/buffer.py`)
 
-- Sin red (switch abajo, WiFi o broker caído): cada mensaje que no se pudo publicar se guarda en `buffer.jsonl`
+- Sin red (switch a la izquierda, WiFi o broker caído): cada mensaje que no se pudo publicar se guarda en `buffer.jsonl`
   como `{"t":"telemetria"|"eventos","p":{...}}` por línea, **con el `ts` tomado al momento de la lectura**.
 - Sin red la telemetría se guarda cada `BUFFER_TELEMETRIA_S` = 10 s (eventos siempre).
 - Tope `BUFFER_MAX` = 300 líneas: al pasarse se descartan las más viejas.

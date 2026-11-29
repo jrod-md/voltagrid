@@ -22,6 +22,24 @@ Una microred con dos bahías de carga, panel solar y conexión a la red, control
 | Plataforma en la nube con dashboard y comandos | Adafruit IO con 10 feeds, dashboard en tiempo real y comandos hacia el dispositivo | `backend/adafruit.py`, `docs/configuracion_cloud.md` |
 | Almacenamiento local resiliente con marcas de tiempo | `buffer.jsonl` con escritura atómica, `ts` original y reenvío en lotes de 20 | `wokwi/buffer.py` |
 
+## Capturas
+
+Circuito en Wokwi con dos carros cargando (relés activos, LCD con el SOC y la potencia de cada bahía):
+
+![Circuito con dos carros cargando](capturas/02_circuito_dos_carros.png)
+
+Estado `LIMITADO`: la demanda llega al límite de la red y el LED pasa a amarillo:
+
+![Circuito en estado LIMITADO](capturas/01_circuito_wokwi.png)
+
+Circuito junto al firmware MicroPython:
+
+![Circuito y código en Wokwi](capturas/03_circuito_y_codigo.png)
+
+Feeds de Adafruit IO recibiendo datos del Pico a través del puente:
+
+![Feeds de Adafruit IO](capturas/04_adafruit_feeds.png)
+
 ## Arquitectura
 
 ```mermaid
@@ -49,7 +67,7 @@ Más detalle en [docs/arquitectura.md](docs/arquitectura.md).
 | Sensor (IRQ) | `wokwi-pushbutton` verde | GP10 | Conectar/desconectar carro en bahía A (alterna) |
 | Sensor (IRQ) | `wokwi-pushbutton` azul | GP11 | Conectar/desconectar carro en bahía B (alterna) |
 | Sensor (IRQ) | `wokwi-pushbutton` rojo | GP12 | Paro de emergencia |
-| Sensor (IRQ) | `wokwi-slide-switch` | GP9 | Enlace de red: arriba = con internet, abajo = simula caída |
+| Sensor (IRQ) | `wokwi-slide-switch` | GP9 | Enlace de red: derecha = con internet, izquierda = simula caída |
 | Actuador | `wokwi-relay-module` | GP16 | Contactor bahía A |
 | Actuador | `wokwi-relay-module` | GP17 | Contactor bahía B |
 | Actuador | `wokwi-rgb-led` (cátodo común) | GP18 R, GP19 G, GP20 B | Estado de la estación |
@@ -67,7 +85,7 @@ Más detalle en [docs/arquitectura.md](docs/arquitectura.md).
    pip install -r requirements-dev.txt
    ```
 
-3. Copiar `.env.example` a `.env` y completar los datos de EMQX y Adafruit IO.
+3. Crear un archivo `.env` con `EMQX_HOST`, `EMQX_PORT`, `EMQX_USUARIO`, `EMQX_CLAVE`, `AIO_USUARIO` y `AIO_CLAVE`.
 4. Copiar `wokwi/config.example.py` a `wokwi/config.py` y completar los datos del Pico.
 5. Arrancar el puente:
 
@@ -76,7 +94,17 @@ Más detalle en [docs/arquitectura.md](docs/arquitectura.md).
    ```
 
 6. Abrir el panel web en http://127.0.0.1:8080.
-7. En Wokwi: crear un proyecto MicroPython Pico W en wokwi.com, pegar el contenido de `wokwi/diagram.json` y subir cada archivo `.py` de `wokwi/` (Wokwi web no admite carpetas; `simple.py` va en la raíz) junto con `config.py`. Darle Play.
+7. Simular el Pico con la extensión Wokwi for VS Code:
+   1. Descargar el firmware `RPI_PICO_W-20260824-v1.29.0.uf2` del repositorio [wokwi/wokwi-vscode-micropython](https://github.com/wokwi/wokwi-vscode-micropython) y dejarlo en `wokwi/`.
+   2. En VS Code, `Wokwi: Select Config File` → `wokwi/wokwi.toml`, y luego `Wokwi: Start Simulator`. La pestaña del simulador debe quedar visible.
+   3. Subir el firmware y arrancarlo (queda conectado mostrando la consola del Pico):
+
+      ```powershell
+      pip install mpremote
+      python herramientas/cargar_wokwi.py
+      ```
+
+   Al detener o reiniciar la simulación se borran los archivos del Pico, así que hay que volver a correr el paso 3.
 
 ## Probar sin Wokwi ni internet
 
@@ -142,5 +170,3 @@ Desarrollo de Software VIII — Universidad Tecnológica de Panamá.
 - Rachel Mejía
 - Rubén Spagniolo
 - José Rodríguez
-
-El reparto de la exposición (circuito, firmware, MQTT, base de datos, nube y demo) está en [docs/guion_exposicion.md](docs/guion_exposicion.md).
