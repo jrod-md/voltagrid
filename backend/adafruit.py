@@ -18,15 +18,16 @@ FEEDS_TELEMETRIA = {
 def texto_evento(ev):
     """Texto corto en español para un evento (máximo 80 caracteres)."""
     tipo = ev.get("tipo")
+    bahia = ev.get("bahia") or "?"
     if tipo == "arranque":
         texto = "Estación encendida"
     elif tipo == "conectado":
-        texto = "Carro conectado en bahía A ({:.0f}%)".format(ev.get("soc_ini") or 0)
+        texto = "Carro conectado en bahía {} ({:.0f}%)".format(bahia, ev.get("soc_ini") or 0)
     elif tipo == "desconectado":
-        texto = "Bahía A liberada: {:.1f} kWh ({:.1f} solar)".format(
-            ev.get("kwh") or 0, ev.get("kwh_solar") or 0)
+        texto = "Bahía {} liberada: {:.1f} kWh ({:.1f} solar)".format(
+            bahia, ev.get("kwh") or 0, ev.get("kwh_solar") or 0)
     elif tipo == "carga_completa":
-        texto = "Bahía A: carga completa"
+        texto = "Bahía {}: carga completa".format(bahia)
     elif tipo == "emergencia":
         texto = "PARO DE EMERGENCIA"
     elif tipo == "emergencia_liberada":
@@ -89,7 +90,8 @@ class ColaAdafruit:
     def telemetria(self, d):
         """Encola la telemetría si ya pasó el intervalo mínimo desde la última."""
         ahora = self.reloj()
-        if self._ultima_telemetria is not None and ahora - self._ultima_telemetria < self.intervalo_s:
+        ultima = self._ultima_telemetria
+        if ultima is not None and ahora - ultima < self.intervalo_s:
             return
         self._ultima_telemetria = ahora
         self._telemetria = [(feed, sacar(d)) for feed, sacar in FEEDS_TELEMETRIA.items()]

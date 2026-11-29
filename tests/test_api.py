@@ -97,8 +97,7 @@ def test_comando_valido(servidor):
     estado, datos = _post(puerto, "/api/comando", cuerpo)
     assert estado == 202
     assert json.loads(datos)["id"] == "c-1"
-    assert app.comandos == [{"cmd": "pausar", "bahia": "A"}]
-    assert app.comandos[0][1] == "web"
+    assert app.comandos == [({"cmd": "pausar", "bahia": "A"}, "web")]
 
 
 def test_comando_invalido(servidor):

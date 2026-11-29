@@ -21,13 +21,13 @@ class RelojFalso:
 # --- texto_evento -------------------------------------------------------
 
 def test_texto_conectado():
-    assert texto_evento({"tipo": "conectado", "soc_ini": 42.4}) == \
+    assert texto_evento({"tipo": "conectado", "bahia": "A", "soc_ini": 42.4}) == \
         "Carro conectado en bahía A (42%)"
 
 
 def test_texto_desconectado():
-    texto = texto_evento({"tipo": "desconectado", "kwh": 3.14, "kwh_solar": 2.05})
-    assert texto == "Bahía A liberada: 3.1 kWh (2.0 solar)"
+    texto = texto_evento({"tipo": "desconectado", "bahia": "B", "kwh": 3.14, "kwh_solar": 2.05})
+    assert texto == "Bahía B liberada: 3.1 kWh (2.0 solar)"
 
 
 def test_texto_comando_ok():
