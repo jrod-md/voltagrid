@@ -3,8 +3,8 @@
   "author": "VoltaGrid - DS8 UTP",
   "editor": "wokwi",
   "parts": [
-    { "type": "board-pi-pico-w", "id": "pico", "top": 0, "left": 0, "attrs": {} },
-    { "type": "wokwi-photoresistor-sensor", "id": "ldr", "top": -140, "left": -330, "attrs": {} },
+    { "type": "board-pi-pico-w", "id": "pico", "top": 0, "left": 0, "attrs": { "env": "micropython-20260406-v1.28.0" } },
+    { "type": "wokwi-photoresistor-sensor", "id": "ldr", "top": -140, "left": -330, "attrs": { "lux": "50" } },
     { "type": "wokwi-potentiometer", "id": "pot", "top": -150, "left": -60, "attrs": {} },
     { "type": "wokwi-dht22", "id": "dht", "top": -170, "left": 120, "attrs": { "temperature": "28", "humidity": "45" } },
     { "type": "wokwi-pushbutton", "id": "btn_a", "top": 40, "left": -300, "attrs": { "color": "green", "label": "Carro A" } },

@@ -27,7 +27,7 @@ LOTE_REENVIO = 20
 REINTENTO_RED_S = 10
 
 # --- Sensores ---
-LDR_INVERTIDO = False   # True si en Wokwi mas luz da menor lectura
+LDR_INVERTIDO = True    # Verificado en Wokwi: el módulo LDR baja el voltaje con más luz
 PIN_LDR = 26
 PIN_POT = 27
 PIN_DHT = 15
