@@ -1,0 +1,32 @@
+# Modo sin internet: broker MQTT local en lugar de EMQX y sin Adafruit IO.
+# Arranque: ./iniciar.ps1 -Offline   (agrega -Simulador si no se usa Wokwi)
+services:
+  broker:
+    image: voltagrid-puente
+    command: ["python", "herramientas/broker_local.py"]
+    environment:
+      BROKER_BIND: 0.0.0.0:1883
+    ports:
+      - "127.0.0.1:1883:1883"
+    restart: unless-stopped
+
+  puente:
+    depends_on:
+      - broker
+    environment:
+      EMQX_HOST: broker
+      EMQX_PORT: "1883"
+      EMQX_TLS: "0"
+      EMQX_USUARIO: ""
+      EMQX_CLAVE: ""
+      AIO_USUARIO: ""
+      AIO_CLAVE: ""
+
+  simulador:
+    image: voltagrid-puente
+    profiles: ["simulador"]
+    depends_on:
+      - broker
+    command: ["python", "herramientas/simulador.py", "--host", "broker", "--port", "1883",
+              "--sin-tls", "--usuario", ""]
+    restart: unless-stopped

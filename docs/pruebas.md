@@ -39,6 +39,21 @@ Wokwi for VS Code (Pico W, MicroPython 1.29) conectado al EMQX Cloud real por TL
 | Caída de red y reenvío con hora original | Switch a la izquierda y luego a la derecha | `red_caida` con hora 12:05:38 llegó a las 12:05:56 con `rep:1`; 23 lecturas reenviadas y ninguna duplicada |
 | Hora sin NTP | Firmware relanzado sin reiniciar la simulación (NTP da `ETIMEDOUT`) | Mensajes con `sync:0` y el puente usa la hora de llegada; el Pico reintenta NTP cada 60 s |
 
+## Arranque con Docker
+
+Probado el 29 de noviembre de 2026 con Docker Desktop 4.74 en Windows 11, usando `iniciar.cmd`.
+
+| Modo | Qué se probó | Resultado |
+|---|---|---|
+| `-Offline -Simulador` | Broker local, puente y estación virtual en contenedores | Lecturas guardándose en `datos/voltagrid.db`; comando `pausar B` desde la web con ack `ok` |
+| `-Offline` con Wokwi | Pico W de Wokwi (VS Code) cargado con `cargar_wokwi.py --local`, conectado al broker de Docker por `host.wokwi.internal` | Telemetría llegando al panel; comando `limite 15` aplicado por el Pico con ack `ok` |
+| Con internet | Puente en contenedor contra EMQX Cloud (TLS) y Adafruit IO | Telemetría del Pico por EMQX; comando `limite 11` con ack en 5.6 s; feed `estado` de Adafruit actualizado |
+| `-Detener` | Apagado completo | Contenedores y red eliminados; la base queda en `datos/` |
+
+Durante la prueba apareció un error: con el Pico sin NTP, el ack quedaba con una hora anterior al envío del comando. Ahora el puente guarda el ack con su hora de llegada, porque el ack nunca pasa por el buffer.
+
+No probado: el arranque en macOS o Linux (el `docker compose` es el mismo, pero no se corrió en esos sistemas) y el mensaje de error cuando falta el `.env`.
+
 ## Pendiente
 
 | Qué falta | Cómo se hará |

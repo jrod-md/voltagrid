@@ -120,6 +120,7 @@ def test_ack():
     fila = db.comandos()[0]
     assert fila["estado"] == "ok"
     assert fila["detalle"] == "Bahía A pausada"
+    assert fila["ts_ack"] >= fila["ts_enviado"]
     assert difusor.mensajes[-1] == ("ack", ack)
 
 
