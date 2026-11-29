@@ -161,7 +161,8 @@ class BaseDatos:
         for fila in filas:
             comando = dict(fila)
             try:
-                comando["parametros"] = json.loads(comando["parametros"]) if comando["parametros"] else {}
+                texto = comando["parametros"]
+                comando["parametros"] = json.loads(texto) if texto else {}
             except (TypeError, ValueError):
                 comando["parametros"] = {}
             salida.append(comando)
