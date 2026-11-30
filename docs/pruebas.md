@@ -52,7 +52,15 @@ Probado el 29 de noviembre de 2026 con Docker Desktop 4.74 en Windows 11, usando
 
 Durante la prueba apareció un error: con el Pico sin NTP, el ack quedaba con una hora anterior al envío del comando. Ahora el puente guarda el ack con su hora de llegada, porque el ack nunca pasa por el buffer.
 
-No probado: el arranque en macOS o Linux (el `docker compose` es el mismo, pero no se corrió en esos sistemas) y el mensaje de error cuando falta el `.env`.
+Segunda ronda, desde un clon nuevo de `main` sin imagen ni caché de build:
+
+- Sin `.env`, el modo con internet se detiene con el mensaje que indica usar `-Offline`.
+- `-Offline -Simulador` arranca en 24 s sin errores.
+- Pico real de Wokwi con `-Offline` (`ping` → `pong` en 1.4 s) y con internet (`ping` → `pong` en 4.4 s, feed `estado` de Adafruit actualizado).
+
+En esta ronda apareció un problema: Wokwi para VS Code no libera el puerto 4000 cuando se corta una conexión, y `cargar_wokwi.py` se quedaba conectado mostrando la consola. Ahora el script sube los archivos, arranca `main.py` y se desconecta; la consola queda en la Wokwi Terminal de VS Code.
+
+No probado: el arranque en macOS o Linux (el `docker compose` es el mismo, pero no se corrió en esos sistemas).
 
 ## Pendiente
 
