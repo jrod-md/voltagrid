@@ -169,4 +169,6 @@ Tablas: `lecturas`, `eventos`, `comandos`, `sesiones` (ver `sql/esquema.sql`). D
 | `comandos` | ← | `pausar_A`, `reanudar_A`, `pausar_B`, `reanudar_B`, `solar_on`, `solar_off`, `reset` |
 | `limite-red` | ← | número 3–22 (slider) |
 
-Telemetría a Adafruit cada 20 s (7 datos) y eventos al ocurrir; tope global 25 datos/min (cola con prioridad a eventos).
+Telemetría a Adafruit cada 20 s (7 datos) y eventos al ocurrir; tope global 25 datos/min, contando las órdenes que llegan del dashboard (prioridad: controles, eventos, telemetría).
+
+El puente mantiene el toggle y el slider iguales a la estación: si la telemetría no coincide con el último valor de `comandos` o `limite-red` (cambio hecho en el panel, reinicio del Pico, otro botón del mismo feed), publica el valor real. El eco de lo que publica el puente no se ejecuta como orden, y tras una orden de Adafruit espera 15 s antes de corregir.

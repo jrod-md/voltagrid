@@ -80,12 +80,15 @@ ANCHO = {
     "pausar_a": (8, 9, 2, 2), "reanudar_a": (10, 9, 2, 2),
     "pausar_b": (12, 9, 2, 2), "reanudar_b": (14, 9, 2, 2),
 }
+# El toggle crece con el ancho del bloque y tapa su título: en cada tamaño el
+# bloque se queda más angosto que el doble de su alto.
+GRANDE = dict(ANCHO, modo=(12, 5, 1, 2), reset=(13, 5, 3, 2))
 MEDIANO = {
     "solar": (0, 0, 3, 3), "edificio": (3, 0, 3, 3),
     "bat_a": (6, 0, 3, 3), "bat_b": (9, 0, 3, 3),
-    "carga": (0, 3, 6, 4), "temp": (6, 3, 3, 4), "estado": (9, 3, 3, 2), "modo": (9, 5, 3, 2),
+    "carga": (0, 3, 6, 4), "temp": (6, 3, 3, 4), "estado": (9, 3, 3, 2), "reset": (9, 5, 3, 2),
     "eventos": (0, 7, 6, 6), "limite": (6, 7, 6, 2),
-    "pausar_a": (6, 9, 2, 2), "reanudar_a": (8, 9, 2, 2), "reset": (10, 9, 2, 4),
+    "pausar_a": (6, 9, 2, 2), "reanudar_a": (8, 9, 2, 2), "modo": (10, 9, 2, 4),
     "pausar_b": (6, 11, 2, 2), "reanudar_b": (8, 11, 2, 2),
 }
 ANGOSTO = {
@@ -94,7 +97,7 @@ ANGOSTO = {
     "temp": (0, 6, 4, 3), "estado": (4, 6, 4, 3), "carga": (0, 9, 8, 4),
     "pausar_a": (0, 13, 2, 2), "reanudar_a": (2, 13, 2, 2),
     "pausar_b": (4, 13, 2, 2), "reanudar_b": (6, 13, 2, 2),
-    "modo": (0, 15, 4, 2), "reset": (4, 15, 4, 2),
+    "modo": (0, 15, 2, 2), "reset": (2, 15, 6, 2),
     "limite": (0, 17, 8, 2), "eventos": (0, 19, 8, 4),
 }
 ORDEN_CELULAR = ("estado", "solar", "edificio", "bat_a", "bat_b", "temp", "carga", "pausar_a",
@@ -105,13 +108,13 @@ def celular():
     """Una sola columna, en el orden en que se usa."""
     posiciones, y = {}, 0
     for corto in ORDEN_CELULAR:
-        alto = ANGOSTO[corto][3]
+        alto = 3 if corto == "modo" else ANGOSTO[corto][3]
         posiciones[corto] = (0, y, 1, alto)
         y += alto
     return posiciones
 
 
-DISENOS = {"xl": ANCHO, "lg": ANCHO, "md": MEDIANO, "sm": ANGOSTO, "xs": celular()}
+DISENOS = {"xl": GRANDE, "lg": ANCHO, "md": MEDIANO, "sm": ANGOSTO, "xs": celular()}
 
 
 class Cliente:

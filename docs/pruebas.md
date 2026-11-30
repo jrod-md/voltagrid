@@ -86,6 +86,16 @@ Sin internet no había forma de liberar la emergencia. Ahora se libera con el bo
 
 El dashboard de Adafruit IO nunca había funcionado: sus 15 bloques se crearon sin feed, porque la API espera la key del feed (`solar-kw`) y se le mandó el id numérico, que acepta sin error. Las pruebas anteriores publicaban directo en los feeds y por eso no lo vieron. `herramientas/dashboard_adafruit.py` ahora lo arma (feeds, estilo y posición) y `verificar_adafruit.py` falla si un bloque no está enlazado. Comprobado por la API: 15 de 15 enlazados. Probado a mano desde el navegador: Pausar y Reanudar A y B, Solo solar, límite 5 y 11 kW y Liberar; los 9 comandos llegaron con origen `adafruit`, el Pico los aplicó y el ack tardó entre 1.8 y 5.6 s (reparto comprobado en la base: 6.6 + 6.6 kW, y 7.4 kW para el otro carro al pausar uno).
 
+Quinta ronda, laptop conectada al hotspot de un teléfono (datos móviles), Wokwi en VS Code:
+
+- Al cambiar de red con VS Code abierto, el Pico de Wokwi no conectó, aunque la laptop y el puente sí. Conectó después de cerrar VS Code y abrirlo de nuevo.
+- 12 comandos (7 desde Adafruit, 5 desde el panel), todos aplicados; ack entre 1.8 y 4.5 s.
+- Corte de 70 s con el switch: 9 mensajes guardados, 9 recibidos con `reenviado = 1`.
+- 8 de 8 feeds coincidieron con la base y 15 de 15 bloques estaban enlazados.
+- Fallas encontradas: un cambio hecho en el panel no se veía en el toggle ni en el slider de Adafruit; cualquier otro botón de Adafruit apagaba el toggle (comparten feed); un solo corte generó tres eventos `red_caida`.
+
+Las tres quedaron corregidas. La sincronización se probó contra Adafruit IO real con la estación simulada en Python: panel a Adafruit en unos 5 s, sin comandos creados por el eco y sin revertir órdenes a los 35 s. La primera pasada superó el límite de 30 datos/min de Adafruit (el puente no contaba las órdenes del dashboard); corregido, la segunda pasó sin avisos. Falta probar en Wokwi el evento `red_caida` único y la sincronización.
+
 No probado: el arranque en macOS o Linux (el `docker compose` es el mismo, pero no se corrió en esos sistemas).
 
 ## Pendiente

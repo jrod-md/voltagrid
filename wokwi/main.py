@@ -129,12 +129,13 @@ def _procesar_entradas(ahora_ms):
             for evento in estacion.pulsar_paro():
                 emitir(evento)
             aplicar_estado()
-        elif nombre == "RED_OFF":
-            if red.conectado:
-                red.cortar()
-            emitir({"tipo": "red_caida"})
         elif nombre == "RED_ON":
             _ultimo_intento_red = None  # el proximo intento es ya
+    # El corte sigue el nivel del switch, no cada flanco: un rebote no puede
+    # duplicar el evento ni dejar el enlace arriba con el switch apagado.
+    if red.conectado and not entradas.red_habilitada():
+        red.cortar()
+        emitir({"tipo": "red_caida"})
     if entradas.paro_sostenido(_MS_LIBERAR_PARO):
         for evento in estacion.sostener_paro():
             emitir(evento)
