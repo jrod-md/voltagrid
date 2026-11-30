@@ -5,6 +5,9 @@ const BATERIA_KWH = 60;          // igual que wokwi/logica.py
 const $ = (id) => document.getElementById(id);
 const fmt = (n, d = 1) => (Number.isFinite(n) ? n.toFixed(d) : "—");
 
+const TEXTO_ESTADO = { NORMAL: "Normal", LIMITADO: "Limitado", EMERGENCIA: "Emergencia", FALLA: "Falla" };
+const TEXTO_BAHIA = { LIBRE: "Libre", CARGANDO: "Cargando", PAUSADA: "En pausa", COMPLETA: "Carga completa", ESPERANDO: "Esperando potencia", DETENIDA: "Detenida" };
+
 const estado = {
   telemetria: null,
   online: null,
@@ -49,10 +52,10 @@ function pintarTelemetria(t) {
   // Cabecera
   const est = t.est;
   const chip = $("chip-estado");
-  chip.textContent = est;
+  chip.textContent = TEXTO_ESTADO[est] || est;
   chip.className = `estado estado--${est.toLowerCase()}`;
   $("chip-modo").textContent = t.modo === "solar" ? "Solo solar" : "Modo normal";
-  $("chip-modo").classList.toggle("chip--solar", t.modo === "solar");
+  $("chip-modo").classList.toggle("pill--solar", t.modo === "solar");
   $("banner-emergencia").hidden = est !== "EMERGENCIA";
   $("banner-falla").hidden = est !== "FALLA";
   if (est === "FALLA") $("banner-falla-texto").textContent = `El cargador llegó a ${fmt(t.temp, 0)} °C y se apagó para protegerse. Vuelve solo al enfriarse.`;
@@ -60,7 +63,7 @@ function pintarTelemetria(t) {
   // Reparto: cuánto de lo entregado viene del sol y cuánto de la red
   const solarCarros = Math.min(t.sol, t.total);
   const redCarros = Math.max(0, t.total - solarCarros);
-  const redTotal = redCarros + (t.modo === "solar" ? 0 : t.edif);
+  const redTotal = redCarros + t.edif;
   const libre = Math.max(0, t.disp - t.total);
 
   $("v-sol").textContent = fmt(t.sol);
@@ -70,21 +73,20 @@ function pintarTelemetria(t) {
   $("v-total").textContent = fmt(t.total);
   $("v-disp").textContent = fmt(t.disp);
 
-  // Sol más o menos brillante según la producción
-  const brillo = 0.25 + 0.75 * Math.min(1, t.sol / 6);
-  document.querySelector("#sol-icono circle").style.opacity = brillo;
-  document.querySelector("#sol-icono .rayos").style.opacity = brillo;
+  // Sol más o menos lleno según la producción
+  $("sol-icono").style.setProperty("--sol", 0.15 + 0.85 * Math.min(1, t.sol / 6));
 
-  animarRuta("ruta-sol", solarCarros);
-  animarRuta("ruta-red", redCarros);
-  animarRuta("ruta-a", t.A.kw);
-  animarRuta("ruta-b", t.B.kw);
-
-  // Presupuesto (base = disponible, nunca más que eso)
+  // Barra de reparto (base = disponible, nunca más que eso)
   const base = Math.max(t.disp, t.total, 0.1);
-  $("seg-sol").style.width = `${(solarCarros / base) * 100}%`;
-  $("seg-red").style.width = `${(redCarros / base) * 100}%`;
-  $("seg-libre").style.width = `${(libre / base) * 100}%`;
+  // Los segmentos se recortan en vez de estirarse para que los puntos no se deformen
+  const fin = (kw) => `inset(0 ${(100 - (kw / base) * 100).toFixed(2)}% 0 0)`;
+  $("seg-sol").style.clipPath = fin(solarCarros);
+  $("seg-red").style.clipPath = fin(solarCarros + redCarros);
+  $("barra-presupuesto").setAttribute("aria-label", `De ${fmt(t.disp)} kW disponibles: ${fmt(solarCarros)} solares y ${fmt(redCarros)} de la red en uso, ${fmt(libre)} sin usar`);
+  for (const [id, kw] of [["b-sol", solarCarros], ["b-red", redCarros], ["b-libre", libre]]) {
+    $(id).style.width = `${(kw / base) * 100}%`;
+    $(id).classList.toggle("corto", (kw / base) * $("barra-presupuesto").clientWidth < 110);
+  }
   $("l-sol").textContent = fmt(solarCarros);
   $("l-red").textContent = fmt(redCarros);
   $("l-libre").textContent = fmt(libre);
@@ -101,23 +103,42 @@ function pintarTelemetria(t) {
   $("nota-actualizado").textContent = `actualizado ${hora(t.ts)}`;
 }
 
-function animarRuta(id, kw) {
-  const ruta = $(id);
-  const activa = kw > 0.05;
-  ruta.classList.toggle("activa", activa);
-  ruta.style.strokeWidth = activa ? 2.5 + kw * 0.9 : 3;
-  // Más potencia = flujo más rápido
-  ruta.style.setProperty("--vel", `${Math.max(0.35, 2.2 - kw * 0.22)}s`);
+function plantillaBahia(n) {
+  return `<article class="bahia libre" id="card-${n}">
+    <header class="bahia__cabeza">
+      <div class="soc"><span id="soc-${n}">--</span><small>%</small></div>
+      <div><h2>Bahía ${n}</h2><span class="tag" id="st-${n}">Libre</span></div>
+      <button class="btn" id="pausa-${n}" data-cmd="pausar" data-bahia="${n}" disabled>Pausar</button>
+    </header>
+    <div class="cochera">
+      <div class="carro" id="carro-${n}" role="img" aria-label="Bahía ${n}">
+        <div class="carro__halo"></div>
+        <div class="carro__sombra"></div>
+        <img src="img/carro.webp" alt="" width="1012" height="378">
+        <div class="carro__carga"></div>
+        <div class="carro__brillo"></div>
+        <div class="toma"><i class="toma__cable"></i><span class="toma__boton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4 6 14h5l-1 6 8-10h-5z"/></svg><b><span id="kw-${n}">0.0</span> kW</b></span></div>
+        <div class="regla" aria-hidden="true"><i></i></div>
+      </div>
+    </div>
+    <dl class="datos">
+      <div><dt>Esta sesión</dt><dd><span id="kwh-${n}">0.0</span> kWh</dd></div>
+      <div><dt>De origen solar</dt><dd><span id="pct-${n}">0</span> %</dd></div>
+      <div><dt>Lleno en</dt><dd id="eta-${n}">—</dd></div>
+    </dl>
+  </article>`;
 }
+$("bahias").innerHTML = plantillaBahia("A") + plantillaBahia("B");
 
 function pintarBahia(nombre, b) {
   const st = b.st;
   const conectado = b.on === 1;
   const cargando = st === "CARGANDO";
-  $(`st-${nombre}`).textContent = st;
+  $(`st-${nombre}`).textContent = TEXTO_BAHIA[st] || st;
   $(`st-${nombre}`).className = `tag tag--${st.toLowerCase()}`;
   $(`soc-${nombre}`).textContent = conectado ? Math.floor(b.soc) : "--";
-  $(`fill-${nombre}`).style.width = `${conectado ? b.soc : 0}%`;
+  $(`carro-${nombre}`).style.setProperty("--p", conectado ? b.soc : 0);
+  $(`carro-${nombre}`).setAttribute("aria-label", conectado ? `Batería de la bahía ${nombre} al ${Math.floor(b.soc)} %` : `Bahía ${nombre} sin carro`);
   $(`kw-${nombre}`).textContent = fmt(b.kw);
   $(`kwh-${nombre}`).textContent = fmt(b.kwh || 0, 1);
   $(`pct-${nombre}`).textContent = b.kwh > 0 ? Math.round((b.kws / b.kwh) * 100) : 0;
@@ -126,13 +147,15 @@ function pintarBahia(nombre, b) {
   $(`eta-${nombre}`).textContent = st === "COMPLETA" ? "listo" : duracionTexto(horas);
 
   const card = $(`card-${nombre}`);
-  card.classList.toggle("cargando", cargando);
-  card.classList.toggle("detenida", st === "DETENIDA");
-  const nodo = $(`nodo-${nombre}`);
-  nodo.classList.toggle("cargando", cargando);
-  nodo.classList.toggle("detenida", st === "DETENIDA");
-  $(`v-kw-${nombre}`).textContent = fmt(b.kw);
-  $(`v-bar-${nombre}`).setAttribute("width", conectado ? (142 * b.soc) / 100 : 0);
+  card.className = `bahia ${conectado ? st.toLowerCase() : "libre"}`;
+  // Más potencia = flujo más rápido
+  card.style.setProperty("--vel", `${Math.max(0.35, 1.8 - b.kw * 0.18)}s`);
+
+  const boton = $(`pausa-${nombre}`);
+  const pausada = st === "PAUSADA";
+  boton.dataset.cmd = pausada ? "reanudar" : "pausar";
+  boton.textContent = pausada ? "Reanudar" : "Pausar";
+  boton.disabled = !(pausada || cargando || st === "ESPERANDO");
 }
 
 function pintarOnline(online) {
@@ -163,11 +186,10 @@ async function cargarSesiones() {
     cuerpo.innerHTML = "";
     for (const s of sesiones) {
       const pct = s.kwh > 0 ? Math.round((s.kwh_solar / s.kwh) * 100) : 0;
-      const fila = document.createElement("tr");
-      fila.innerHTML = `<td>${s.bahia}</td><td>${Math.round(s.soc_ini)}% → ${Math.round(s.soc_fin)}%</td>
-        <td>${fmt(s.kwh, 1)} kWh</td><td><span class="barra-solar"><i style="width:${pct}%"></i></span>${pct}%</td>
-        <td>${duracionTexto((s.minutos || 0) / 60)}</td><td>${hora(s.ts_fin)}</td>`;
-      cuerpo.appendChild(fila);
+      const li = document.createElement("li");
+      li.innerHTML = `<b>Bahía ${s.bahia}, ${Math.round(s.soc_ini)} a ${Math.round(s.soc_fin)} %</b><b>${fmt(s.kwh, 1)} kWh</b>
+        <small>${hora(s.ts_fin)}, duró ${duracionTexto((s.minutos || 0) / 60)}</small><small>${pct} % solar</small>`;
+      cuerpo.appendChild(li);
     }
   } catch (e) { /* sin sesiones todavía */ }
 }
@@ -189,7 +211,7 @@ function agregarEvento(ev, nuevo) {
   if (ev.reenviado || ev.rep === 1) {
     const tag = document.createElement("span");
     tag.className = "rep";
-    tag.textContent = "DEL BUFFER";
+    tag.textContent = "recuperado";
     li.lastChild.appendChild(tag);
   }
   if (nuevo) lista.prepend(li); else lista.appendChild(li);
@@ -242,7 +264,9 @@ async function cargarHistorial() {
 
 function dibujarGrafico() {
   const svg = $("grafico");
-  const W = 760, H = 240, IZQ = 34, DER = 8, ARR = 10, ABA = 24;
+  const W = svg.clientWidth, H = svg.clientHeight, IZQ = 34, DER = 8, ARR = 8, ABA = 22;
+  if (!W || !H) return;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   const ahora = Date.now() / 1000;
   const desde = ahora - estado.ventanaMin * 60;
   const pts = estado.puntos.filter((p) => p.ts >= desde);
@@ -251,7 +275,7 @@ function dibujarGrafico() {
   const y = (v) => ARR + (1 - v / maxY) * (H - ARR - ABA);
 
   let html = "";
-  for (let v = 0; v <= maxY; v += maxY > 16 ? 5 : 2) {
+  for (let v = 0; v <= maxY; v += H < 150 ? (maxY > 16 ? 10 : 5) : maxY > 16 ? 5 : 2) {
     html += `<line class="eje" x1="${IZQ}" x2="${W - DER}" y1="${y(v)}" y2="${y(v)}"/>`;
     html += `<text class="etq" x="${IZQ - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
   }
@@ -286,7 +310,31 @@ function dibujarGrafico() {
     html += `<text class="etq" x="${W / 2}" y="${H / 2}" text-anchor="middle">Sin datos en esta ventana todavía</text>`;
   }
   svg.innerHTML = html;
+  estado.escala = { pts, x, desde, ahora, IZQ, DER, W, H, ARR, ABA };
 }
+
+// Lectura al pasar el mouse: el punto más cercano en el tiempo
+function ocultarLectura() {
+  $("lectura").hidden = true;
+  $("grafico").querySelector(".cursor")?.remove();
+}
+
+$("grafico").addEventListener("pointermove", (e) => {
+  const c = estado.escala;
+  if (!c || !c.pts.length) return;
+  ocultarLectura();
+  const px = e.clientX - $("grafico").getBoundingClientRect().left;
+  const ts = c.desde + ((px - c.IZQ) / (c.W - c.IZQ - c.DER)) * (c.ahora - c.desde);
+  const p = c.pts.reduce((m, q) => (Math.abs(q.ts - ts) < Math.abs(m.ts - ts) ? q : m));
+  if (Math.abs(c.x(p.ts) - px) > 30) return;
+  $("grafico").insertAdjacentHTML("beforeend", `<line class="cursor" x1="${c.x(p.ts)}" x2="${c.x(p.ts)}" y1="${c.ARR}" y2="${c.H - c.ABA}"/>`);
+  const caja = $("lectura");
+  caja.innerHTML = `<b>${hora(p.ts)}</b>Carros ${fmt(p.total_kw)} kW, solar ${fmt(p.solar_kw)} kW, edificio ${fmt(p.edificio_kw)} kW`;
+  caja.hidden = false;
+  caja.style.left = `${Math.max(0, Math.min(c.W - caja.offsetWidth, c.x(p.ts) - caja.offsetWidth / 2))}px`;
+});
+$("grafico").addEventListener("pointerleave", ocultarLectura);
+new ResizeObserver(() => dibujarGrafico()).observe($("grafico"));
 
 // ---------- comandos ----------
 async function enviarComando(cmd, texto) {
@@ -310,7 +358,7 @@ async function enviarComando(cmd, texto) {
 function pintarComandos() {
   const ul = $("lista-comandos");
   ul.innerHTML = "";
-  for (const c of [...estado.comandos.values()].slice(-5).reverse()) {
+  for (const c of [...estado.comandos.values()].slice(-20).reverse()) {
     const li = document.createElement("li");
     const marca = c.estado === "ok" ? `✓ ${c.ms} ms` : c.estado === "error" ? `✗ ${c.detalle || ""}` : "esperando al Pico…";
     li.innerHTML = `<span></span><span class="${c.estado}"></span>`;
@@ -349,10 +397,30 @@ $("modo-solar").addEventListener("click", (e) => {
   enviarComando({ cmd: "modo", valor: solar ? "solar" : "normal" }, solar ? "Modo solo solar" : "Modo normal");
 });
 document.querySelectorAll(".segmentado button").forEach((b) => b.addEventListener("click", () => {
-  document.querySelectorAll(".segmentado button").forEach((o) => o.classList.toggle("activo", o === b));
+  document.querySelectorAll(".segmentado button").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
   estado.ventanaMin = Number(b.dataset.min);
   cargarHistorial();
 }));
+
+// ---------- pestañas ----------
+const tabs = [...document.querySelectorAll("[role=tab]")];
+function abrirTab(tab) {
+  for (const t of tabs) {
+    t.setAttribute("aria-selected", String(t === tab));
+    t.tabIndex = t === tab ? 0 : -1;
+    $(t.getAttribute("aria-controls")).hidden = t !== tab;
+  }
+}
+tabs.forEach((t, i) => {
+  t.addEventListener("click", () => abrirTab(t));
+  t.addEventListener("keydown", (e) => {
+    const paso = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!paso) return;
+    const otra = tabs[(i + paso + tabs.length) % tabs.length];
+    abrirTab(otra);
+    otra.focus();
+  });
+});
 
 // ---------- tiempo real (SSE) ----------
 let reenviadosRecientes = 0;
@@ -396,6 +464,8 @@ setInterval(() => {
   const sinDatos = estado.ultimoDato && Date.now() - estado.ultimoDato > 12000;
   if (sinDatos) $("nota-actualizado").textContent = `sin datos nuevos desde ${hora(estado.telemetria.ts)}`;
   $("banner-offline").hidden = !(sinDatos || estado.online === false);
+  document.body.classList.toggle("con-aviso", Boolean(document.querySelector(".banner:not([hidden])")));
+  document.body.classList.toggle("sin-datos", Boolean(sinDatos) || estado.online === false);
   $("pill-pico").classList.toggle("mal", Boolean(sinDatos) || estado.online === false);
   $("pill-pico").classList.toggle("ok", !sinDatos && estado.online === true);
 }, 2000);
