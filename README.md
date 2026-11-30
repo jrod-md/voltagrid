@@ -145,7 +145,7 @@ pytest
 ruff check .
 ```
 
-La suite tiene 107 pruebas que cubren lógica, botón de paro, buffer, validación, base de datos, Adafruit, API, puente y el firmware armado para Wokwi.
+La suite tiene 117 pruebas que cubren lógica, botón de paro, buffer, validación, base de datos, Adafruit, API, puente y el firmware armado para Wokwi.
 
 Prueba de punta a punta con Docker (broker, puente y estación simulada, con una caída de red y un reinicio del puente). Corre aparte en los puertos 18080 y 11883 con una base temporal, así que no toca la instancia en uso:
 

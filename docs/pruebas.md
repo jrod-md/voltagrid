@@ -31,7 +31,7 @@ Wokwi for VS Code (Pico W, MicroPython 1.29) conectado al EMQX Cloud real por TL
 | Qué se probó | Cómo | Resultado |
 |---|---|---|
 | Pico de Wokwi conectado a EMQX Cloud | Arrancar el firmware y escuchar `voltagrid/#` | `online:true`, evento `arranque` y telemetría cada 5 s |
-| Puente hacia SQLite y Adafruit IO | Revisar la base y el `last_value` de cada feed | 26 lecturas en 3 min; los 10 feeds actualizados |
+| Puente hacia SQLite y Adafruit IO | Revisar la base y el `last_value` de cada feed | 26 lecturas en 3 min; los feeds de telemetría y eventos actualizados (`limite-red` seguía vacío) |
 | Comando desde la web | `POST /api/comando` con `limite 15` | Ack "Límite de red 15.0 kW" en 1 s, con `ts_ack` en SQLite |
 | Comando desde Adafruit IO | Valor `pausar_A` en el feed `comandos` | Ack "Bahía A pausada" en 2 s, origen `adafruit` |
 | Paro de emergencia | Botón rojo | Evento `emergencia` y estado `EMERGENCIA` |
@@ -84,7 +84,7 @@ Cuarta ronda, laptop reiniciada, `iniciar.cmd` y Wokwi con internet:
 
 Sin internet no había forma de liberar la emergencia. Ahora se libera con el botón rojo: se suelta y se sostiene 5 s en una segunda pulsación (la que activó el paro nunca lo libera). Probado con pruebas unitarias; falta probarlo en Wokwi.
 
-Pendiente de esta ronda: los controles del dashboard de Adafruit IO. El feed `limite-red` nunca ha recibido datos.
+El dashboard de Adafruit IO nunca había funcionado: sus 15 bloques se crearon sin feed, porque la API espera la key del feed (`solar-kw`) y se le mandó el id numérico, que acepta sin error. Las pruebas anteriores publicaban directo en los feeds y por eso no lo vieron. `herramientas/dashboard_adafruit.py` ahora lo arma (feeds, estilo y posición) y `verificar_adafruit.py` falla si un bloque no está enlazado. Comprobado por la API: 15 de 15 enlazados. Falta probar los botones, el toggle y el slider desde el navegador.
 
 No probado: el arranque en macOS o Linux (el `docker compose` es el mismo, pero no se corrió en esos sistemas).
 

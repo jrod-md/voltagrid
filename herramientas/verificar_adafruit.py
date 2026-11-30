@@ -6,6 +6,7 @@ Uso (con VoltaGrid corriendo con internet):
 
 Para cada feed lee el último dato de Adafruit IO por su API y busca en la
 base una lectura (o evento) de esos mismos segundos con el mismo valor.
+También revisa que cada bloque del dashboard esté enlazado a su feed.
 Con --comando además publica "solar_off" en el feed `comandos` (deja la
 estación en modo normal) y espera el ack del Pico en la tabla comandos.
 
@@ -25,6 +26,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from backend.adafruit import texto_evento  # noqa: E402
+from herramientas.dashboard_adafruit import (  # noqa: E402
+    BLOQUES,
+    DASHBOARD,
+    problemas,
+)
 
 API = "https://io.adafruit.com/api/v2/{usuario}/feeds/{feed}/data"
 
@@ -115,6 +121,18 @@ def revisar_feeds(con, usuario, clave):
     return fallas + (0 if ok else 1)
 
 
+def revisar_dashboard(usuario, clave):
+    """Imprime los bloques mal configurados; devuelve cuántos problemas hay."""
+    bloques = pedir("https://io.adafruit.com/api/v2/{}/dashboards/{}/blocks".format(
+        usuario, DASHBOARD), clave)
+    lista = problemas(bloques)
+    for texto in lista:
+        print("  XX  dashboard: " + texto)
+    if not lista:
+        print("  OK  dashboard: {} bloques enlazados a su feed".format(len(BLOQUES)))
+    return len(lista)
+
+
 def probar_comando(con, usuario, clave):
     """Publica solar_off en Adafruit y espera el ack del Pico. True si llegó ok."""
     inicio = time.time()
@@ -150,6 +168,7 @@ def main():
     print("Adafruit IO vs base local:")
     try:
         fallas = revisar_feeds(con, usuario, clave)
+        fallas += revisar_dashboard(usuario, clave)
         if args.comando and not probar_comando(con, usuario, clave):
             fallas += 1
     except OSError as error:
