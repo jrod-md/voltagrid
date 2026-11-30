@@ -24,7 +24,10 @@ class BaseDatos:
         self._con = sqlite3.connect(self.ruta, check_same_thread=False)
         self._con.row_factory = sqlite3.Row
         if self.ruta != ":memory:":
-            self._con.execute("PRAGMA journal_mode=WAL")
+            # Sin WAL: en Docker Desktop la base vive en una carpeta compartida
+            # con Windows (./datos), donde WAL no es confiable y se perdieron
+            # escrituras al reiniciar el contenedor. Cada commit va al archivo.
+            self._con.execute("PRAGMA journal_mode=DELETE")
         with self._lock:
             self._con.executescript(RUTA_ESQUEMA.read_text(encoding="utf-8"))
             self._con.commit()

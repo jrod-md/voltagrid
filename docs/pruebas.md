@@ -64,13 +64,14 @@ Tercera ronda, firmware automático. Subir el código con mpremote después de c
 
 - `-Offline`: Start Simulator y el Pico arranca `main.py` solo; telemetría en el panel sin subir nada.
 - El firmware armado en Docker es idéntico byte a byte al armado en la máquina.
-- Con internet, el firmware queda con el broker de EMQX y TLS (revisado montando la imagen; falta correrlo en Wokwi).
+- Con internet: Start Simulator y el Pico llega por EMQX (TLS) al panel; los feeds de Adafruit IO se actualizan.
 - Caída de red con el switch: corte a las 19:36:22; al volver llegaron las 3 lecturas guardadas y el evento `red_caida` con `reenviado = 1` (4 pendientes, 4 recibidos).
 
 En esta ronda aparecieron dos errores:
 
 - En Wokwi `os.urandom` repite la misma secuencia en cada simulación, así que el Pico usaba el mismo `boot` en cada arranque y el puente descartaba como duplicados sus mensajes hasta pasar el `seq` del arranque anterior. Ahora el `boot` mezcla la hora (NTP) con el azar.
 - El switch solo cerraba MQTT y el WiFi seguía encendido. Ahora apaga el WiFi y lo vuelve a encender al reconectar.
+- Al cambiar de modo se perdieron los eventos de la prueba del switch: SQLite en modo WAL no es confiable sobre la carpeta compartida de Docker Desktop (`./datos`). Ahora la base usa `journal_mode=DELETE`; se comprobó que las lecturas siguen ahí después de reiniciar el contenedor y que Windows las ve en el archivo.
 
 No probado: el arranque en macOS o Linux (el `docker compose` es el mismo, pero no se corrió en esos sistemas).
 
