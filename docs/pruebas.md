@@ -94,7 +94,7 @@ Quinta ronda, laptop conectada al hotspot de un teléfono (datos móviles), Wokw
 - 8 de 8 feeds coincidieron con la base y 15 de 15 bloques estaban enlazados.
 - Fallas encontradas: un cambio hecho en el panel no se veía en el toggle ni en el slider de Adafruit; cualquier otro botón de Adafruit apagaba el toggle (comparten feed); un solo corte generó tres eventos `red_caida`.
 
-Las tres quedaron corregidas. La sincronización se probó contra Adafruit IO real con la estación simulada en Python: panel a Adafruit en unos 5 s, sin comandos creados por el eco y sin revertir órdenes a los 35 s. La primera pasada superó el límite de 30 datos/min de Adafruit (el puente no contaba las órdenes del dashboard); corregido, la segunda pasó sin avisos. Falta probar en Wokwi el evento `red_caida` único y la sincronización.
+Las tres quedaron corregidas. La sincronización se probó contra Adafruit IO real con la estación simulada en Python: panel a Adafruit en unos 5 s, sin comandos creados por el eco y sin revertir órdenes a los 35 s. La primera pasada superó el límite de 30 datos/min de Adafruit (el puente no contaba las órdenes del dashboard); corregido, la segunda pasó sin avisos. Repetido con Wokwi por el hotspot: el toggle y el slider siguieron al panel, al presionar otro botón en modo solar el toggle volvió a ON en 1 s, un corte de 61 s generó un solo `red_caida` con 6 de 6 mensajes recuperados, y el panel mostró "Estación sin conexión" y "sin datos nuevos" durante el corte (el tiempo exacto no se midió).
 
 No probado: el arranque en macOS o Linux (el `docker compose` es el mismo, pero no se corrió en esos sistemas).
 
