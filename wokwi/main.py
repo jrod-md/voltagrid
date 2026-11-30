@@ -33,12 +33,15 @@ _ultima_telemetria = 0
 _ultimo_intento_red = None
 
 
-def _hex_aleatorio(cantidad):
-    """`cantidad` bytes en hexadecimal: identifica cada arranque del Pico."""
-    texto = ""
-    for byte in os.urandom(cantidad):
-        texto += "{:02x}".format(byte)
-    return texto
+def _nuevo_boot():
+    """8 hex que identifican este arranque del Pico.
+
+    Mezcla la hora con os.urandom porque en Wokwi el azar se repite igual en
+    cada simulación: sin la hora, dos arranques tendrían el mismo boot y el
+    puente descartaría los mensajes del segundo como duplicados.
+    """
+    azar = int.from_bytes(os.urandom(4), "big")
+    return "{:08x}".format((azar ^ int(time.time())) & 0xFFFFFFFF)
 
 
 def _con_sobre(mensaje):
@@ -162,7 +165,9 @@ def _reconectar(ahora_ms):
         if time.ticks_diff(ahora_ms, _ultimo_intento_red) < espera:
             return
     _ultimo_intento_red = ahora_ms
+    print("red: conectando WiFi y MQTT...")
     if red.conectar():
+        print("red: conectado, reenviando {} mensajes".format(buffer.pendientes()))
         emitir({"tipo": "red_restaurada", "pendientes": buffer.pendientes()})
 
 
@@ -190,7 +195,7 @@ def main():
     global boot, seq, sensores, entradas, reloj, actuadores, lcd, red
     global _ultimo_tick, _ultima_telemetria, _ultimo_intento_red
 
-    boot = _hex_aleatorio(4)
+    boot = _nuevo_boot()
     seq = 0
     _ultimo_tick = None
     _ultima_telemetria = 0
@@ -207,6 +212,10 @@ def main():
     if entradas.red_habilitada():
         _ultimo_intento_red = time.ticks_ms()
         red.conectar()
+        if red.sync:
+            # Ya hay hora real (NTP): el boot queda único entre simulaciones.
+            boot = _nuevo_boot()
+            red.boot = boot
     emitir({"tipo": "arranque"})
 
     while True:

@@ -3,6 +3,7 @@
 services:
   broker:
     image: voltagrid-puente
+    pull_policy: never  # es la imagen que construye el puente, no existe en Docker Hub
     command: ["python", "herramientas/broker_local.py"]
     environment:
       BROKER_BIND: 0.0.0.0:1883
@@ -24,6 +25,7 @@ services:
 
   simulador:
     image: voltagrid-puente
+    pull_policy: never
     profiles: ["simulador"]
     depends_on:
       - broker

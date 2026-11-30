@@ -52,7 +52,28 @@ Probado el 29 de noviembre de 2026 con Docker Desktop 4.74 en Windows 11, usando
 
 Durante la prueba apareció un error: con el Pico sin NTP, el ack quedaba con una hora anterior al envío del comando. Ahora el puente guarda el ack con su hora de llegada, porque el ack nunca pasa por el buffer.
 
-No probado: el arranque en macOS o Linux (el `docker compose` es el mismo, pero no se corrió en esos sistemas) y el mensaje de error cuando falta el `.env`.
+Segunda ronda, desde un clon nuevo de `main` sin imagen ni caché de build:
+
+- Sin `.env`, el modo con internet se detiene con el mensaje que indica usar `-Offline`.
+- `-Offline -Simulador` arranca en 24 s sin errores.
+- Pico real de Wokwi con `-Offline` (`ping` → `pong` en 1.4 s) y con internet (`ping` → `pong` en 4.4 s, feed `estado` de Adafruit actualizado).
+
+En esta ronda apareció un problema: Wokwi para VS Code no libera el puerto 4000 cuando se corta una conexión, y `cargar_wokwi.py` se quedaba conectado mostrando la consola. Ahora el script sube los archivos, arranca `main.py` y se desconecta; la consola queda en la Wokwi Terminal de VS Code.
+
+Tercera ronda, firmware automático. Subir el código con mpremote después de cada arranque no servía para la exposición: al detener o reiniciar la simulación Wokwi recarga el `.uf2` y se borran los archivos. Ahora `herramientas/armar_firmware.py` arma `wokwi/voltagrid.uf2` con el sistema de archivos littlefs del Pico ya cargado (mismo formato que se leyó del Pico: 212 bloques de 4 KB al final de la flash), e `iniciar.ps1` lo corre dentro de Docker.
+
+- `-Offline`: Start Simulator y el Pico arranca `main.py` solo; telemetría en el panel sin subir nada.
+- El firmware armado en Docker es idéntico byte a byte al armado en la máquina.
+- Con internet: Start Simulator y el Pico llega por EMQX (TLS) al panel; los feeds de Adafruit IO se actualizan.
+- Caída de red con el switch: corte a las 19:36:22; al volver llegaron las 3 lecturas guardadas y el evento `red_caida` con `reenviado = 1` (4 pendientes, 4 recibidos).
+
+En esta ronda aparecieron dos errores:
+
+- En Wokwi `os.urandom` repite la misma secuencia en cada simulación, así que el Pico usaba el mismo `boot` en cada arranque y el puente descartaba como duplicados sus mensajes hasta pasar el `seq` del arranque anterior. Ahora el `boot` mezcla la hora (NTP) con el azar.
+- El switch solo cerraba MQTT y el WiFi seguía encendido. Ahora apaga el WiFi y lo vuelve a encender al reconectar.
+- Al cambiar de modo se perdieron los eventos de la prueba del switch: SQLite en modo WAL no es confiable sobre la carpeta compartida de Docker Desktop (`./datos`). Ahora la base usa `journal_mode=DELETE`; se comprobó que las lecturas siguen ahí después de reiniciar el contenedor y que Windows las ve en el archivo.
+
+No probado: el arranque en macOS o Linux (el `docker compose` es el mismo, pero no se corrió en esos sistemas).
 
 ## Pendiente
 

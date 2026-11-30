@@ -5,9 +5,11 @@ Uso (con el simulador corriendo y su pestaña visible en VS Code):
     python herramientas/cargar_wokwi.py --local   # Pico -> broker local (sin EMQX)
 
 Copia todos los .py de wokwi/ (menos config.example.py) por RFC2217 en el
-puerto 4000 de wokwi.toml y luego arranca main.py sin reiniciar: en Wokwi
-para VS Code un reset reinicia toda la simulación y borra los archivos.
-El script queda conectado mostrando la consola del Pico; Ctrl+C lo detiene.
+puerto 4000 de wokwi.toml, arranca main.py sin reiniciar (en Wokwi para
+VS Code un reset reinicia toda la simulación y borra los archivos) y se
+desconecta. La consola del Pico se ve en la terminal "Wokwi Terminal" de
+VS Code. No se queda conectado porque Wokwi no libera el puerto cuando una
+conexión se corta y entonces ya no acepta otra.
 
 Con --local se sube una copia de config.py que apunta al broker local de
 Docker (host.wokwi.internal:1883, sin TLS ni usuario). config.py no cambia.
@@ -72,11 +74,24 @@ def main():
                 copia.write_text(config_local(texto), encoding="utf-8")
                 origen = str(copia)
             comando += ["fs", "cp", origen, ":" + nombre, "+"]
-        comando += ["exec", "import main"]
+        comando += ["exec", "--no-follow", "import main"]
         destino = "broker local" if args.local else "EMQX Cloud"
         print("Subiendo ({}):".format(destino), ", ".join(archivos))
-        codigo = subprocess.call(comando, cwd=CARPETA)
-    sys.exit(codigo)
+        resultado = subprocess.run(
+            comando, cwd=CARPETA, capture_output=True, text=True, timeout=120
+        )
+    salida = (resultado.stdout + resultado.stderr).strip()
+    if resultado.returncode == 0:
+        print("Listo: main.py corriendo. La consola está en la Wokwi Terminal de VS Code.")
+        return
+    if "failed to access" in salida or "could not" in salida.lower():
+        sys.exit(
+            "No se pudo conectar al Pico en localhost:4000.\n"
+            "  - ¿Está corriendo el simulador? (Wokwi: Start Simulator)\n"
+            "  - Si ya corre, Wokwi dejó el puerto trabado: cierra la pestaña\n"
+            "    'Wokwi Simulator' y vuelve a correr Wokwi: Start Simulator."
+        )
+    sys.exit(salida or "mpremote falló (código {})".format(resultado.returncode))
 
 
 if __name__ == "__main__":

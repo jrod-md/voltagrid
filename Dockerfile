@@ -8,7 +8,7 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install -r requirements.txt "amqtt>=0.11"
+RUN pip install -r requirements.txt "amqtt>=0.11" "littlefs-python>=0.12"
 
 COPY backend/ backend/
 COPY herramientas/ herramientas/

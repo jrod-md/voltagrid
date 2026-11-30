@@ -109,21 +109,30 @@ Si tampoco se va a usar Wokwi, `-Simulador` agrega una estación virtual que pub
 
 ### Pico W en Wokwi (VS Code)
 
-Wokwi corre dentro de VS Code con la extensión Wokwi for VS Code, así que no va en Docker.
+Wokwi corre dentro de VS Code con la extensión Wokwi for VS Code, así que no va en Docker. `iniciar.ps1` arma solo el firmware `wokwi/voltagrid.uf2`: MicroPython con todo el código de `wokwi/` ya instalado, igual que un Pico real ya grabado. Al arrancar la simulación el Pico corre `main.py` sin subir nada.
 
-1. Copiar `wokwi/config.example.py` a `wokwi/config.py` y completar los datos de EMQX.
-2. Descargar el firmware `RPI_PICO_W-20260824-v1.29.0.uf2` de [wokwi/wokwi-vscode-micropython](https://github.com/wokwi/wokwi-vscode-micropython) y dejarlo en `wokwi/`.
-3. En VS Code: `Wokwi: Select Config File` → `wokwi/wokwi.toml` (solo la primera vez) y luego `Wokwi: Start Simulator`. La pestaña del simulador debe quedar visible.
-4. Subir el firmware y arrancarlo (queda mostrando la consola del Pico):
+1. Solo con internet: copiar `wokwi/config.example.py` a `wokwi/config.py` y completar los datos de EMQX. Sin internet no hace falta: el firmware apunta al broker de Docker por `host.wokwi.internal`.
+2. Correr `iniciar.cmd` (o `iniciar.ps1 -Offline`). El firmware se arma para el modo elegido.
+3. En VS Code: `Wokwi: Select Config File` → `wokwi/wokwi.toml` (solo la primera vez) y luego `Wokwi: Start Simulator`. La consola del Pico se ve en la terminal *Wokwi Terminal*.
 
-   ```powershell
-   pip install mpremote
-   python herramientas/cargar_wokwi.py
-   ```
+Al cambiar de modo hay que cerrar la pestaña *Wokwi Simulator* y volver a darle `Wokwi: Start Simulator` para que cargue el firmware nuevo.
 
-   En modo sin internet se agrega `--local`: el Pico se conecta al broker de Docker a través de `host.wokwi.internal`, sin tocar `config.py`.
+Para probar cambios de código sin reiniciar la simulación, `python herramientas/cargar_wokwi.py [--local]` sube los archivos con mpremote (opcional).
 
-Al detener o reiniciar la simulación se borran los archivos del Pico, así que hay que repetir el paso 4.
+### Simular una caída de internet
+
+El switch del circuito es el enlace de red. A la izquierda el Pico apaga el WiFi: la estación sigue controlando la carga y guarda cada lectura en `buffer.jsonl` con su hora original. A la derecha vuelve a conectar (tarda unos segundos) y reenvía todo lo guardado; en la base esas filas quedan con `reenviado = 1`.
+
+### Si Wokwi falla
+
+| Síntoma | Solución |
+|---|---|
+| El simulador arranca pero la terminal queda vacía | Falta `wokwi/voltagrid.uf2`. Correr `iniciar.cmd` (lo arma) y volver a arrancar la simulación. |
+| El Pico no llega al panel | El firmware es del otro modo. Correr `iniciar` en el modo que se quiere, cerrar la pestaña *Wokwi Simulator* y volver a arrancarla. |
+| `No se pudo conectar al Pico en localhost:4000` (solo `cargar_wokwi.py`) | Wokwi dejó el puerto trabado. Cerrar la pestaña *Wokwi Simulator* y volver a correr `Wokwi: Start Simulator`. |
+| `Error loading webview ... Could not register service worker` | Error de VS Code. Cerrar todas las ventanas de VS Code y volver a abrir el proyecto. |
+| La terminal muestra un circuito o programa viejo | Hay otro `wokwi.toml` seleccionado. `Wokwi: Select Config File` → `wokwi/wokwi.toml`. |
+| Nada de lo anterior funciona el día de la exposición | `.\iniciar.ps1 -Offline -Simulador` levanta una estación virtual con la misma lógica del firmware. |
 
 ## Pruebas
 

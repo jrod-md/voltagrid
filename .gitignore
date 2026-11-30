@@ -22,5 +22,7 @@ buffer.tmp
 # Entregables comprimidos (van a Teams)
 *.zip
 
-# Firmware MicroPython para Wokwi VS Code (se descarga aparte)
+# Firmware: el de MicroPython (licencia MIT) va en el repo; voltagrid.uf2 se
+# arma con herramientas/armar_firmware.py y lleva config.py adentro (secretos).
 *.uf2
+!wokwi/RPI_PICO_W-20260824-v1.29.0.uf2
