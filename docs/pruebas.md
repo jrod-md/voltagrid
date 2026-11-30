@@ -4,7 +4,7 @@ Fecha: 29 de noviembre de 2026.
 
 ## Verificado
 
-Suite completa: `pytest` → 91 pruebas, todas pasan; `ruff check .` sin errores.
+Suite completa: `pytest` → 127 pruebas, todas pasan; `ruff check .` sin errores.
 
 | Qué se probó | Cómo | Resultado |
 |---|---|---|
@@ -82,7 +82,7 @@ Cuarta ronda, laptop reiniciada, `iniciar.cmd` y Wokwi con internet:
 - Switch de red: 5 mensajes guardados, 5 recibidos con `reenviado = 1`.
 - Simulador detenido: el testamento MQTT dejó la estación fuera de línea (tarda más de 78 s, porque el keepalive es de 60 s; el panel avisa antes, a los 12 s sin datos).
 
-Sin internet no había forma de liberar la emergencia. Ahora se libera con el botón rojo: se suelta y se sostiene 5 s en una segunda pulsación (la que activó el paro nunca lo libera). Probado con pruebas unitarias; falta probarlo en Wokwi.
+Sin internet no había forma de liberar la emergencia. Ahora se libera con el botón rojo: se suelta y se sostiene 5 s en una segunda pulsación (la que activó el paro nunca lo libera). Probado con pruebas unitarias. En Wokwi el historial registra una liberación sin ninguna orden remota, 19 s después del paro.
 
 El dashboard de Adafruit IO nunca había funcionado: sus 15 bloques se crearon sin feed, porque la API espera la key del feed (`solar-kw`) y se le mandó el id numérico, que acepta sin error. Las pruebas anteriores publicaban directo en los feeds y por eso no lo vieron. `herramientas/dashboard_adafruit.py` ahora lo arma (feeds, estilo y posición) y `verificar_adafruit.py` falla si un bloque no está enlazado. Comprobado por la API: 15 de 15 enlazados. Probado a mano desde el navegador: Pausar y Reanudar A y B, Solo solar, límite 5 y 11 kW y Liberar; los 9 comandos llegaron con origen `adafruit`, el Pico los aplicó y el ack tardó entre 1.8 y 5.6 s (reparto comprobado en la base: 6.6 + 6.6 kW, y 7.4 kW para el otro carro al pausar uno).
 
@@ -96,10 +96,19 @@ Quinta ronda, laptop conectada al hotspot de un teléfono (datos móviles), Wokw
 
 Las tres quedaron corregidas. La sincronización se probó contra Adafruit IO real con la estación simulada en Python: panel a Adafruit en unos 5 s, sin comandos creados por el eco y sin revertir órdenes a los 35 s. La primera pasada superó el límite de 30 datos/min de Adafruit (el puente no contaba las órdenes del dashboard); corregido, la segunda pasó sin avisos. Repetido con Wokwi por el hotspot: el toggle y el slider siguieron al panel, al presionar otro botón en modo solar el toggle volvió a ON en 1 s, un corte de 61 s generó un solo `red_caida` con 6 de 6 mensajes recuperados, y el panel mostró "Estación sin conexión" y "sin datos nuevos" durante el corte (el tiempo exacto no se midió).
 
-No probado: el arranque en macOS o Linux (el `docker compose` es el mismo, pero no se corrió en esos sistemas).
+Sexta ronda, panel rediseñado con Wokwi en VS Code:
+
+- Los dos carros de 15.5 % y 26.6 % hasta carga completa, con la pintura del carro siguiendo el porcentaje.
+- 7 comandos (6 desde el panel, 1 desde Adafruit), todos aplicados; ack entre 1.8 y 3.9 s. Incluye límite, modo solar y normal, pausar y reanudar.
+- Falla por temperatura a 69 °C y liberación al enfriar.
+- Paro de emergencia con el botón, liberado desde el panel.
+- Corte de 20 s con el switch: el panel mostró la estación sin conexión y al volver se reenviaron los 2 mensajes guardados.
+- Clon limpio de la rama en la misma laptop: ruff, pytest y la prueba de punta a punta pasan.
+
+No probado: otra laptop, ni el arranque en macOS o Linux (el `docker compose` es el mismo, pero no se corrió en esos sistemas).
 
 ## Pendiente
 
 | Qué falta | Cómo se hará |
 |---|---|
-| Capturas del dashboard de Adafruit y del panel web | Tomarlas cuando el panel web esté rediseñado |
+| Capturas del dashboard de Adafruit y del panel web | El panel ya está rediseñado; faltan las capturas |
