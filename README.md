@@ -104,6 +104,7 @@ Si tampoco se va a usar Wokwi, `-Simulador` agrega una estación virtual que pub
 |---|---|
 | `.\iniciar.ps1 -Logs` | Muestra el registro del puente en vivo |
 | `.\iniciar.ps1 -Detener` | Apaga todo; los datos quedan en `datos/voltagrid.db` |
+| `.\iniciar.ps1 -SinNavegador` | No abre el panel (por defecto solo se abre si no estaba corriendo) |
 | `docker compose up -d --build` | Lo mismo que `iniciar.ps1` en macOS o Linux |
 | `docker compose -f compose.yml -f compose.offline.yml up -d --build` | Modo sin internet en macOS o Linux |
 
@@ -144,7 +145,21 @@ pytest
 ruff check .
 ```
 
-La suite tiene 91 pruebas que cubren lógica, buffer, validación, base de datos, Adafruit, API y puente.
+La suite tiene 99 pruebas que cubren lógica, buffer, validación, base de datos, Adafruit, API, puente y el firmware armado para Wokwi.
+
+Prueba de punta a punta con Docker (broker, puente y estación simulada, con una caída de red y un reinicio del puente). Corre aparte en los puertos 18080 y 11883 con una base temporal, así que no toca la instancia en uso:
+
+```powershell
+python herramientas/prueba_e2e.py
+```
+
+Con VoltaGrid corriendo con internet, esto compara cada feed de Adafruit IO con lo guardado en la base; `--comando` prueba además un comando desde Adafruit hasta el Pico:
+
+```powershell
+docker compose exec puente python herramientas/verificar_adafruit.py --comando
+```
+
+GitHub Actions corre el lint, las pruebas y la prueba de punta a punta en cada push y pull request (`.github/workflows/pruebas.yml`).
 
 ## Seguridad
 

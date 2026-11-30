@@ -8,12 +8,17 @@
   .\iniciar.ps1 -Offline -Simulador   # sin internet y sin Wokwi: estación simulada
   .\iniciar.ps1 -Logs                 # ver el registro del puente
   .\iniciar.ps1 -Detener              # apagar todo (los datos quedan en datos/)
+  .\iniciar.ps1 -SinNavegador         # no abrir el panel en el navegador
+
+  El panel solo se abre en el navegador si no estaba corriendo antes, para no
+  llenar el navegador de pestañas al cambiar de modo.
 #>
 param(
     [switch]$Offline,
     [switch]$Simulador,
     [switch]$Logs,
-    [switch]$Detener
+    [switch]$Detener,
+    [switch]$SinNavegador
 )
 
 # Docker escribe su progreso en stderr: los errores se revisan con $LASTEXITCODE.
@@ -73,6 +78,13 @@ if (-not $Offline -and -not (Test-Path ".env")) {
 Esperar-Docker
 New-Item -ItemType Directory -Force -Path "datos" | Out-Null
 
+# Si el panel ya estaba corriendo, el usuario ya lo tiene abierto.
+$yaCorria = $false
+try {
+    Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 "$Panel/api/estado" | Out-Null
+    $yaCorria = $true
+} catch { }
+
 if ($Offline) {
     $Usar = $Archivos
     if ($Simulador) { $Usar = $Todo }
@@ -131,4 +143,4 @@ if ($Simulador) {
 }
 Write-Host ""
 Write-Host "Registro: .\iniciar.ps1 -Logs    Apagar: .\iniciar.ps1 -Detener"
-Start-Process $Panel
+if (-not $SinNavegador -and -not $yaCorria) { Start-Process $Panel }

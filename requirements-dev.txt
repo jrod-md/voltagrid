@@ -2,3 +2,4 @@
 pytest>=8
 ruff>=0.5
 amqtt>=0.11  # broker MQTT local solo para pruebas (herramientas/broker_local.py)
+littlefs-python>=0.12
