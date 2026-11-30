@@ -138,9 +138,18 @@ class Red:
             self._caida()
 
     def cortar(self):
-        """Simula la caida de internet: cierra el socket SIN DISCONNECT,
-        asi el broker publica el testamento {"online":false}."""
+        """Switch de red a la izquierda: corta MQTT y apaga el WiFi.
+
+        El socket se cierra SIN DISCONNECT, asi el broker publica el testamento
+        {"online":false}. conectar() vuelve a encender el WiFi."""
         self._caida()
+        if self._wlan is not None:
+            try:
+                self._wlan.disconnect()
+                self._wlan.active(False)
+            except Exception:
+                pass
+        print("red: WiFi apagado por el switch")
 
     def _caida(self):
         """Cierra el socket en silencio y deja el enlace marcado como caido."""

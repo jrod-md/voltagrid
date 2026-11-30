@@ -88,6 +88,25 @@ docker compose @Todo down --remove-orphans *> $null
 docker compose @Usar up -d --build
 if ($LASTEXITCODE -ne 0) { Salir-Con-Error "docker compose falló (mira el mensaje de arriba)." }
 
+# Firmware de Wokwi: MicroPython + el código de wokwi/ ya instalado, así el Pico
+# arranca main.py solo al darle Start Simulator. Se arma dentro de Docker.
+$firmware = $false
+if (-not $Simulador) {
+    $argsFirmware = @()
+    if ($Offline) { $argsFirmware = @("--local") }
+    if (-not $Offline -and -not (Test-Path "wokwi\config.py")) {
+        Write-Host "AVISO: falta wokwi\config.py (copia config.example.py con los datos de EMQX); no se armó el firmware de Wokwi." -ForegroundColor Yellow
+    } else {
+        Escribir-Paso "Armando el firmware de Wokwi..."
+        docker compose @Usar run --rm --no-deps -v "${PSScriptRoot}\wokwi:/app/wokwi" puente python herramientas/armar_firmware.py @argsFirmware
+        if ($LASTEXITCODE -eq 0) {
+            $firmware = $true
+        } else {
+            Write-Host "AVISO: no se pudo armar el firmware de Wokwi (mira el mensaje de arriba)." -ForegroundColor Yellow
+        }
+    }
+}
+
 Escribir-Paso "Esperando el panel web..."
 $listo = $false
 for ($i = 0; $i -lt 30; $i++) {
@@ -106,12 +125,9 @@ if ($Offline) { Write-Host "  Broker:     127.0.0.1:1883 (sin TLS)" }
 Write-Host ""
 if ($Simulador) {
     Write-Host "La estación simulada ya está publicando datos."
-} else {
-    $bandera = ""
-    if ($Offline) { $bandera = " --local" }
-    Write-Host "Para conectar el Pico de Wokwi (VS Code):"
-    Write-Host "  1. Wokwi: Start Simulator  (Ctrl+Shift+P)"
-    Write-Host "  2. python herramientas/cargar_wokwi.py$bandera"
+} elseif ($firmware) {
+    Write-Host "Pico de Wokwi listo: en VS Code, Ctrl+Shift+P -> Wokwi: Start Simulator"
+    Write-Host "  (si ya estaba corriendo, cierra la pestaña Wokwi Simulator y vuelve a arrancarlo)"
 }
 Write-Host ""
 Write-Host "Registro: .\iniciar.ps1 -Logs    Apagar: .\iniciar.ps1 -Detener"

@@ -60,6 +60,18 @@ Segunda ronda, desde un clon nuevo de `main` sin imagen ni caché de build:
 
 En esta ronda apareció un problema: Wokwi para VS Code no libera el puerto 4000 cuando se corta una conexión, y `cargar_wokwi.py` se quedaba conectado mostrando la consola. Ahora el script sube los archivos, arranca `main.py` y se desconecta; la consola queda en la Wokwi Terminal de VS Code.
 
+Tercera ronda, firmware automático. Subir el código con mpremote después de cada arranque no servía para la exposición: al detener o reiniciar la simulación Wokwi recarga el `.uf2` y se borran los archivos. Ahora `herramientas/armar_firmware.py` arma `wokwi/voltagrid.uf2` con el sistema de archivos littlefs del Pico ya cargado (mismo formato que se leyó del Pico: 212 bloques de 4 KB al final de la flash), e `iniciar.ps1` lo corre dentro de Docker.
+
+- `-Offline`: Start Simulator y el Pico arranca `main.py` solo; telemetría en el panel sin subir nada.
+- El firmware armado en Docker es idéntico byte a byte al armado en la máquina.
+- Con internet, el firmware queda con el broker de EMQX y TLS (revisado montando la imagen; falta correrlo en Wokwi).
+- Caída de red con el switch: corte a las 19:36:22; al volver llegaron las 3 lecturas guardadas y el evento `red_caida` con `reenviado = 1` (4 pendientes, 4 recibidos).
+
+En esta ronda aparecieron dos errores:
+
+- En Wokwi `os.urandom` repite la misma secuencia en cada simulación, así que el Pico usaba el mismo `boot` en cada arranque y el puente descartaba como duplicados sus mensajes hasta pasar el `seq` del arranque anterior. Ahora el `boot` mezcla la hora (NTP) con el azar.
+- El switch solo cerraba MQTT y el WiFi seguía encendido. Ahora apaga el WiFi y lo vuelve a encender al reconectar.
+
 No probado: el arranque en macOS o Linux (el `docker compose` es el mismo, pero no se corrió en esos sistemas).
 
 ## Pendiente
