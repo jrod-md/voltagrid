@@ -73,6 +73,19 @@ En esta ronda aparecieron dos errores:
 - El switch solo cerraba MQTT y el WiFi seguía encendido. Ahora apaga el WiFi y lo vuelve a encender al reconectar.
 - Al cambiar de modo se perdieron los eventos de la prueba del switch: SQLite en modo WAL no es confiable sobre la carpeta compartida de Docker Desktop (`./datos`). Ahora la base usa `journal_mode=DELETE`; se comprobó que las lecturas siguen ahí después de reiniciar el contenedor y que Windows las ve en el archivo.
 
+Cuarta ronda, laptop reiniciada, `iniciar.cmd` y Wokwi con internet:
+
+- Docker y el puente arrancaron solos; el Pico llegó al panel y 8 de 8 feeds de Adafruit IO coincidieron con la base (`verificar_adafruit.py`).
+- Comando `solar_off` publicado en el feed `comandos`: ack `ok` en 2.0 s.
+- Con dos carros cargando: LIMITADO con 12.2 kW disponibles; a 47.7 °C cada bahía bajó a 3.7 kW; a 62.2 °C ambas a 0 kW (FALLA); al enfriar volvieron a cargar.
+- Paro de emergencia: ambas bahías a 0 kW. Se libera desde el panel.
+- Switch de red: 5 mensajes guardados, 5 recibidos con `reenviado = 1`.
+- Simulador detenido: el testamento MQTT dejó la estación fuera de línea (tarda más de 78 s, porque el keepalive es de 60 s; el panel avisa antes, a los 12 s sin datos).
+
+Sin internet no había forma de liberar la emergencia. Ahora se libera con el botón rojo: se suelta y se sostiene 5 s en una segunda pulsación (la que activó el paro nunca lo libera). Probado con pruebas unitarias; falta probarlo en Wokwi.
+
+Pendiente de esta ronda: los controles del dashboard de Adafruit IO. El feed `limite-red` nunca ha recibido datos.
+
 No probado: el arranque en macOS o Linux (el `docker compose` es el mismo, pero no se corrió en esos sistemas).
 
 ## Pendiente

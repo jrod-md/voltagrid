@@ -17,6 +17,9 @@ from machine import I2C, Pin
 from red import Red
 from sensores import Sensores
 
+# Cuanto hay que sostener el boton rojo para liberar la emergencia sin red.
+_MS_LIBERAR_PARO = 5000
+
 # --- Estado del firmware: lo comparten el bucle y los callbacks ---
 estacion = logica.Estacion()
 buffer = Buffer("buffer.jsonl", config.BUFFER_MAX)
@@ -123,7 +126,7 @@ def _procesar_entradas(ahora_ms):
                 emitir(evento)
             actuadores.pitido_corto()
         elif nombre == "PARO":
-            for evento in estacion.activar_emergencia():
+            for evento in estacion.pulsar_paro():
                 emitir(evento)
             aplicar_estado()
         elif nombre == "RED_OFF":
@@ -132,6 +135,11 @@ def _procesar_entradas(ahora_ms):
             emitir({"tipo": "red_caida"})
         elif nombre == "RED_ON":
             _ultimo_intento_red = None  # el proximo intento es ya
+    if entradas.paro_sostenido(_MS_LIBERAR_PARO):
+        for evento in estacion.sostener_paro():
+            emitir(evento)
+            actuadores.pitido_corto()
+            aplicar_estado()
 
 
 def _tick(ahora_ms):

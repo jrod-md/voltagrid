@@ -16,7 +16,7 @@ Todo valor "kW" o "kWh" es **simulado** a partir de los sensores de Wokwi (se di
 | Sensor | `wokwi-dht22` (SDA) | GP15 | Temperatura del cargador (°C) y humedad |
 | Sensor (IRQ) | `wokwi-pushbutton` verde | GP10 | Conectar/desconectar carro en bahía A (alterna) |
 | Sensor (IRQ) | `wokwi-pushbutton` azul | GP11 | Conectar/desconectar carro en bahía B (alterna) |
-| Sensor (IRQ) | `wokwi-pushbutton` rojo | GP12 | Paro de emergencia |
+| Sensor (IRQ) | `wokwi-pushbutton` rojo | GP12 | Paro de emergencia; sostenido 5 s en una segunda pulsación, lo libera |
 | Sensor (IRQ) | `wokwi-slide-switch` | GP9 | Enlace de red: derecha = con internet, izquierda = simula caída |
 | Actuador | `wokwi-relay-module` | GP16 | Contactor bahía A |
 | Actuador | `wokwi-relay-module` | GP17 | Contactor bahía B |
@@ -75,7 +75,7 @@ Fracción solar del tick: `min(1, solar / total_asignado)` si `total_asignado > 
 
 | Estado | Cuándo | Se libera | RGB | Buzzer |
 |---|---|---|---|---|
-| `EMERGENCIA` | botón rojo | solo con comando `reset` | rojo parpadeando | sirena (alterna 1800/900 Hz) |
+| `EMERGENCIA` | botón rojo | con comando `reset`, o soltando el botón rojo y volviéndolo a sostener 5 s | rojo parpadeando | sirena (alterna 1800/900 Hz) |
 | `FALLA` | `temp >= 60` | sola cuando `temp < 50` | rojo fijo | 3 pitidos cada 2 s |
 | `LIMITADO` | `temp >= 45` o algún carro recibe menos que su tope | sola | ámbar | — |
 | `NORMAL` | resto | — | verde si carga alguien, azul si nadie | — |

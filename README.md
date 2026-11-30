@@ -66,7 +66,7 @@ Más detalle en [docs/arquitectura.md](docs/arquitectura.md).
 | Sensor | `wokwi-dht22` (SDA) | GP15 | Temperatura del cargador (°C) y humedad |
 | Sensor (IRQ) | `wokwi-pushbutton` verde | GP10 | Conectar/desconectar carro en bahía A (alterna) |
 | Sensor (IRQ) | `wokwi-pushbutton` azul | GP11 | Conectar/desconectar carro en bahía B (alterna) |
-| Sensor (IRQ) | `wokwi-pushbutton` rojo | GP12 | Paro de emergencia |
+| Sensor (IRQ) | `wokwi-pushbutton` rojo | GP12 | Paro de emergencia; sostenido 5 s en una segunda pulsación, lo libera (sirve sin internet) |
 | Sensor (IRQ) | `wokwi-slide-switch` | GP9 | Enlace de red: derecha = con internet, izquierda = simula caída |
 | Actuador | `wokwi-relay-module` | GP16 | Contactor bahía A |
 | Actuador | `wokwi-relay-module` | GP17 | Contactor bahía B |
@@ -145,7 +145,7 @@ pytest
 ruff check .
 ```
 
-La suite tiene 99 pruebas que cubren lógica, buffer, validación, base de datos, Adafruit, API, puente y el firmware armado para Wokwi.
+La suite tiene 107 pruebas que cubren lógica, botón de paro, buffer, validación, base de datos, Adafruit, API, puente y el firmware armado para Wokwi.
 
 Prueba de punta a punta con Docker (broker, puente y estación simulada, con una caída de red y un reinicio del puente). Corre aparte en los puertos 18080 y 11883 con una base temporal, así que no toca la instancia en uso:
 

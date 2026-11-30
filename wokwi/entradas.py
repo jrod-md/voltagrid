@@ -17,13 +17,18 @@ class Entradas:
     def __init__(self):
         self._cola = []
         self._ultimo = {}
+        self._paro_desde = None
+        self._paro_borde = None
         self._btn_a = machine.Pin(config.PIN_BTN_A, machine.Pin.IN, machine.Pin.PULL_UP)
         self._btn_b = machine.Pin(config.PIN_BTN_B, machine.Pin.IN, machine.Pin.PULL_UP)
         self._paro = machine.Pin(config.PIN_PARO, machine.Pin.IN, machine.Pin.PULL_UP)
         self._red = machine.Pin(config.PIN_RED, machine.Pin.IN, machine.Pin.PULL_UP)
         self._btn_a.irq(trigger=machine.Pin.IRQ_FALLING, handler=self._irq_boton_a)
         self._btn_b.irq(trigger=machine.Pin.IRQ_FALLING, handler=self._irq_boton_b)
-        self._paro.irq(trigger=machine.Pin.IRQ_FALLING, handler=self._irq_paro)
+        self._paro.irq(
+            trigger=machine.Pin.IRQ_FALLING | machine.Pin.IRQ_RISING,
+            handler=self._irq_paro,
+        )
         self._red.irq(
             trigger=machine.Pin.IRQ_FALLING | machine.Pin.IRQ_RISING,
             handler=self._irq_red,
@@ -46,6 +51,20 @@ class Entradas:
         self._anotar("B", "B", _MS_ANTIRREBOTE_BOTON)
 
     def _irq_paro(self, pin):
+        # Anota la pulsacion y desde cuando esta hundido. Los rebotes al soltar
+        # no cuentan como otra pulsacion: volverian a activar el paro.
+        ahora = time.ticks_ms()
+        borde = self._paro_borde
+        estaba_hundido = self._paro_desde is not None
+        self._paro_borde = ahora
+        if pin.value() == 1:
+            self._paro_desde = None
+        elif not estaba_hundido:
+            self._paro_desde = ahora
+        if estaba_hundido:
+            return
+        if borde is not None and time.ticks_diff(ahora, borde) < _MS_ANTIRREBOTE_BOTON:
+            return
         self._anotar("PARO", "PARO", _MS_ANTIRREBOTE_BOTON)
 
     def _irq_red(self, pin):
@@ -62,6 +81,14 @@ class Entradas:
         self._cola = []
         machine.enable_irq(estado)
         return anteriores
+
+    def paro_sostenido(self, ms):
+        """True si el boton rojo lleva `ms` hundido. Se consulta en cada vuelta."""
+        if self._paro.value() == 1:
+            self._paro_desde = None  # por si se perdio el borde de soltar
+            return False
+        desde = self._paro_desde
+        return desde is not None and time.ticks_diff(time.ticks_ms(), desde) >= ms
 
     def red_habilitada(self):
         """True si el switch dice que hay internet."""

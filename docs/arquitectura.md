@@ -128,7 +128,7 @@ stateDiagram-v2
     NORMAL --> EMERGENCIA: boton rojo
     LIMITADO --> EMERGENCIA: boton rojo
     FALLA --> EMERGENCIA: boton rojo
-    EMERGENCIA --> NORMAL: comando reset
+    EMERGENCIA --> NORMAL: comando reset o boton rojo sostenido 5 s
 ```
 
 En `EMERGENCIA` y `FALLA` todos los relés se abren y nadie carga. La prioridad es EMERGENCIA > FALLA > LIMITADO > NORMAL.

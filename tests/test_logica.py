@@ -125,6 +125,27 @@ def test_desconectar_resumen():
     assert est.bahias["A"].kw == 0.0
 
 
+def test_boton_rojo_sostenido_libera_en_la_segunda_pulsacion():
+    est = logica.Estacion(lambda: 0.5)
+    assert est.pulsar_paro() == [{"tipo": "emergencia"}]
+    assert est.sostener_paro() == []  # la misma pulsación que paró no libera
+    assert est.emergencia is True
+    assert est.pulsar_paro() == []
+    assert est.sostener_paro() == [{"tipo": "emergencia_liberada"}]
+    assert est.emergencia is False
+    assert est.sostener_paro() == []
+
+
+def test_reset_desarma_el_boton_rojo():
+    est = logica.Estacion(lambda: 0.5)
+    est.pulsar_paro()
+    est.pulsar_paro()
+    est.aplicar_comando({"cmd": "reset"})
+    est.activar_emergencia()
+    assert est.sostener_paro() == []
+    assert est.emergencia is True
+
+
 def test_emergencia():
     est = _estacion()
     est.alternar_bahia("A")
