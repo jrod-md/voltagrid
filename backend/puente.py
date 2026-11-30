@@ -96,8 +96,9 @@ class Puente:
         if not ok:
             logging.warning("Ack inválido: %s", error)
             return
-        self.db.actualizar_ack(datos["id"], datos["ok"], datos["detalle"],
-                               datos.get("ts") or ts_recibido)
+        # El ack nunca pasa por el buffer, así que la hora de llegada es la real
+        # (el reloj del Pico puede estar sin NTP).
+        self.db.actualizar_ack(datos["id"], datos["ok"], datos["detalle"], ts_recibido)
         self.difusor.publicar("ack", datos)
 
     # --- salida de comandos ---------------------------------------------

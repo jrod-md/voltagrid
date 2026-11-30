@@ -1,0 +1,20 @@
+# Modo normal: el puente se conecta a EMQX Cloud y a Adafruit IO con los datos del .env.
+# Arranque: ./iniciar.ps1   (o: docker compose up -d --build)
+name: voltagrid
+
+services:
+  puente:
+    build: .
+    image: voltagrid-puente
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HTTP_HOST: 0.0.0.0
+      HTTP_PUERTO: "8080"
+      DB_RUTA: /app/datos/voltagrid.db
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./datos:/app/datos
+    restart: unless-stopped

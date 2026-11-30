@@ -74,59 +74,63 @@ Más detalle en [docs/arquitectura.md](docs/arquitectura.md).
 | Actuador | `wokwi-buzzer` | GP21 (PWM) | Alarmas y avisos |
 | Actuador | `wokwi-lcd1602` con `pins: "i2c"` | GP4 SDA, GP5 SCL (I2C0, 0x27) | Panel local |
 
-## Puesta en marcha paso a paso (Windows PowerShell)
+## Puesta en marcha
 
-1. Clonar el repositorio y entrar a la carpeta.
-2. Crear y activar el entorno virtual:
+Todo el lado del servidor (puente MQTT, base SQLite y panel web) corre en Docker, así que no hace falta instalar Python ni dependencias. Solo se necesita [Docker Desktop](https://www.docker.com/products/docker-desktop/).
+
+### Con internet (EMQX Cloud + Adafruit IO)
+
+1. Clonar el repositorio.
+2. Crear un archivo `.env` en la raíz con `EMQX_HOST`, `EMQX_PORT`, `EMQX_USUARIO`, `EMQX_CLAVE`, `AIO_USUARIO` y `AIO_CLAVE`.
+3. Doble clic en `iniciar.cmd` (o `.\iniciar.ps1` en PowerShell). El script abre Docker Desktop si está apagado, construye la imagen, levanta el puente y abre el panel en http://127.0.0.1:8080.
+
+### Sin internet
+
+```powershell
+.\iniciar.ps1 -Offline
+```
+
+Levanta además un broker MQTT local (`127.0.0.1:1883`) en lugar de EMQX y apaga el envío a Adafruit IO. No necesita `.env`.
+
+Si tampoco se va a usar Wokwi, `-Simulador` agrega una estación virtual que publica datos con la misma `logica.py` del firmware:
+
+```powershell
+.\iniciar.ps1 -Offline -Simulador
+```
+
+### Otros comandos
+
+| Comando | Qué hace |
+|---|---|
+| `.\iniciar.ps1 -Logs` | Muestra el registro del puente en vivo |
+| `.\iniciar.ps1 -Detener` | Apaga todo; los datos quedan en `datos/voltagrid.db` |
+| `docker compose up -d --build` | Lo mismo que `iniciar.ps1` en macOS o Linux |
+| `docker compose -f compose.yml -f compose.offline.yml up -d --build` | Modo sin internet en macOS o Linux |
+
+### Pico W en Wokwi (VS Code)
+
+Wokwi corre dentro de VS Code con la extensión Wokwi for VS Code, así que no va en Docker.
+
+1. Copiar `wokwi/config.example.py` a `wokwi/config.py` y completar los datos de EMQX.
+2. Descargar el firmware `RPI_PICO_W-20260824-v1.29.0.uf2` de [wokwi/wokwi-vscode-micropython](https://github.com/wokwi/wokwi-vscode-micropython) y dejarlo en `wokwi/`.
+3. En VS Code: `Wokwi: Select Config File` → `wokwi/wokwi.toml` (solo la primera vez) y luego `Wokwi: Start Simulator`. La pestaña del simulador debe quedar visible.
+4. Subir el firmware y arrancarlo (queda mostrando la consola del Pico):
 
    ```powershell
-   python -m venv .venv
-   .venv\Scripts\Activate.ps1
-   pip install -r requirements-dev.txt
+   pip install mpremote
+   python herramientas/cargar_wokwi.py
    ```
 
-3. Crear un archivo `.env` con `EMQX_HOST`, `EMQX_PORT`, `EMQX_USUARIO`, `EMQX_CLAVE`, `AIO_USUARIO` y `AIO_CLAVE`.
-4. Copiar `wokwi/config.example.py` a `wokwi/config.py` y completar los datos del Pico.
-5. Arrancar el puente:
+   En modo sin internet se agrega `--local`: el Pico se conecta al broker de Docker a través de `host.wokwi.internal`, sin tocar `config.py`.
 
-   ```powershell
-   python -m backend.puente
-   ```
-
-6. Abrir el panel web en http://127.0.0.1:8080.
-7. Simular el Pico con la extensión Wokwi for VS Code:
-   1. Descargar el firmware `RPI_PICO_W-20260824-v1.29.0.uf2` del repositorio [wokwi/wokwi-vscode-micropython](https://github.com/wokwi/wokwi-vscode-micropython) y dejarlo en `wokwi/`.
-   2. En VS Code, `Wokwi: Select Config File` → `wokwi/wokwi.toml`, y luego `Wokwi: Start Simulator`. La pestaña del simulador debe quedar visible.
-   3. Subir el firmware y arrancarlo (queda conectado mostrando la consola del Pico):
-
-      ```powershell
-      pip install mpremote
-      python herramientas/cargar_wokwi.py
-      ```
-
-   Al detener o reiniciar la simulación se borran los archivos del Pico, así que hay que volver a correr el paso 3.
-
-## Probar sin Wokwi ni internet
-
-En tres terminales:
-
-```powershell
-python herramientas/broker_local.py
-```
-
-```powershell
-$env:EMQX_HOST="127.0.0.1"; $env:EMQX_PORT="1883"; $env:EMQX_TLS="0"; python -m backend.puente
-```
-
-```powershell
-python herramientas/simulador.py --local --corte 60:90
-```
-
-El simulador usa la misma `logica.py` que el firmware, así que las reglas de reparto y los estados son idénticos.
+Al detener o reiniciar la simulación se borran los archivos del Pico, así que hay que repetir el paso 4.
 
 ## Pruebas
 
+Requieren Python 3.11 o superior en la máquina:
+
 ```powershell
+pip install -r requirements-dev.txt
 pytest
 ruff check .
 ```

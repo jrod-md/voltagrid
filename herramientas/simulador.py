@@ -35,12 +35,12 @@ def _parsear_corte(texto):
         return None
     partes = texto.split(":")
     if len(partes) != 2:
-        raise SystemExit("--corte debe ser INICIO:FIN, por ejemplo 60:90")
+        raise SystemExit("--corte debe ser INICIO:FIN, por ejemplo 60:90") from None
     try:
         inicio = float(partes[0])
         fin = float(partes[1])
     except ValueError:
-        raise SystemExit("--corte debe ser INICIO:FIN, por ejemplo 60:90")
+        raise SystemExit("--corte debe ser INICIO:FIN, por ejemplo 60:90") from None
     if fin <= inicio:
         raise SystemExit("--corte: FIN debe ser mayor que INICIO")
     return (inicio, fin)
