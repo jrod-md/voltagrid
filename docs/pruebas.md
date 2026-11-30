@@ -31,7 +31,7 @@ Wokwi for VS Code (Pico W, MicroPython 1.29) conectado al EMQX Cloud real por TL
 | Qué se probó | Cómo | Resultado |
 |---|---|---|
 | Pico de Wokwi conectado a EMQX Cloud | Arrancar el firmware y escuchar `voltagrid/#` | `online:true`, evento `arranque` y telemetría cada 5 s |
-| Puente hacia SQLite y Adafruit IO | Revisar la base y el `last_value` de cada feed | 26 lecturas en 3 min; los 10 feeds actualizados |
+| Puente hacia SQLite y Adafruit IO | Revisar la base y el `last_value` de cada feed | 26 lecturas en 3 min; los feeds de telemetría y eventos actualizados (`limite-red` seguía vacío) |
 | Comando desde la web | `POST /api/comando` con `limite 15` | Ack "Límite de red 15.0 kW" en 1 s, con `ts_ack` en SQLite |
 | Comando desde Adafruit IO | Valor `pausar_A` en el feed `comandos` | Ack "Bahía A pausada" en 2 s, origen `adafruit` |
 | Paro de emergencia | Botón rojo | Evento `emergencia` y estado `EMERGENCIA` |
@@ -72,6 +72,29 @@ En esta ronda aparecieron dos errores:
 - En Wokwi `os.urandom` repite la misma secuencia en cada simulación, así que el Pico usaba el mismo `boot` en cada arranque y el puente descartaba como duplicados sus mensajes hasta pasar el `seq` del arranque anterior. Ahora el `boot` mezcla la hora (NTP) con el azar.
 - El switch solo cerraba MQTT y el WiFi seguía encendido. Ahora apaga el WiFi y lo vuelve a encender al reconectar.
 - Al cambiar de modo se perdieron los eventos de la prueba del switch: SQLite en modo WAL no es confiable sobre la carpeta compartida de Docker Desktop (`./datos`). Ahora la base usa `journal_mode=DELETE`; se comprobó que las lecturas siguen ahí después de reiniciar el contenedor y que Windows las ve en el archivo.
+
+Cuarta ronda, laptop reiniciada, `iniciar.cmd` y Wokwi con internet:
+
+- Docker y el puente arrancaron solos; el Pico llegó al panel y 8 de 8 feeds de Adafruit IO coincidieron con la base (`verificar_adafruit.py`).
+- Comando `solar_off` publicado en el feed `comandos`: ack `ok` en 2.0 s.
+- Con dos carros cargando: LIMITADO con 12.2 kW disponibles; a 47.7 °C cada bahía bajó a 3.7 kW; a 62.2 °C ambas a 0 kW (FALLA); al enfriar volvieron a cargar.
+- Paro de emergencia: ambas bahías a 0 kW. Se libera desde el panel.
+- Switch de red: 5 mensajes guardados, 5 recibidos con `reenviado = 1`.
+- Simulador detenido: el testamento MQTT dejó la estación fuera de línea (tarda más de 78 s, porque el keepalive es de 60 s; el panel avisa antes, a los 12 s sin datos).
+
+Sin internet no había forma de liberar la emergencia. Ahora se libera con el botón rojo: se suelta y se sostiene 5 s en una segunda pulsación (la que activó el paro nunca lo libera). Probado con pruebas unitarias; falta probarlo en Wokwi.
+
+El dashboard de Adafruit IO nunca había funcionado: sus 15 bloques se crearon sin feed, porque la API espera la key del feed (`solar-kw`) y se le mandó el id numérico, que acepta sin error. Las pruebas anteriores publicaban directo en los feeds y por eso no lo vieron. `herramientas/dashboard_adafruit.py` ahora lo arma (feeds, estilo y posición) y `verificar_adafruit.py` falla si un bloque no está enlazado. Comprobado por la API: 15 de 15 enlazados. Probado a mano desde el navegador: Pausar y Reanudar A y B, Solo solar, límite 5 y 11 kW y Liberar; los 9 comandos llegaron con origen `adafruit`, el Pico los aplicó y el ack tardó entre 1.8 y 5.6 s (reparto comprobado en la base: 6.6 + 6.6 kW, y 7.4 kW para el otro carro al pausar uno).
+
+Quinta ronda, laptop conectada al hotspot de un teléfono (datos móviles), Wokwi en VS Code:
+
+- Al cambiar de red con VS Code abierto, el Pico de Wokwi no conectó, aunque la laptop y el puente sí. Conectó después de cerrar VS Code y abrirlo de nuevo.
+- 12 comandos (7 desde Adafruit, 5 desde el panel), todos aplicados; ack entre 1.8 y 4.5 s.
+- Corte de 70 s con el switch: 9 mensajes guardados, 9 recibidos con `reenviado = 1`.
+- 8 de 8 feeds coincidieron con la base y 15 de 15 bloques estaban enlazados.
+- Fallas encontradas: un cambio hecho en el panel no se veía en el toggle ni en el slider de Adafruit; cualquier otro botón de Adafruit apagaba el toggle (comparten feed); un solo corte generó tres eventos `red_caida`.
+
+Las tres quedaron corregidas. La sincronización se probó contra Adafruit IO real con la estación simulada en Python: panel a Adafruit en unos 5 s, sin comandos creados por el eco y sin revertir órdenes a los 35 s. La primera pasada superó el límite de 30 datos/min de Adafruit (el puente no contaba las órdenes del dashboard); corregido, la segunda pasó sin avisos. Repetido con Wokwi por el hotspot: el toggle y el slider siguieron al panel, al presionar otro botón en modo solar el toggle volvió a ON en 1 s, un corte de 61 s generó un solo `red_caida` con 6 de 6 mensajes recuperados, y el panel mostró "Estación sin conexión" y "sin datos nuevos" durante el corte (el tiempo exacto no se midió).
 
 No probado: el arranque en macOS o Linux (el `docker compose` es el mismo, pero no se corrió en esos sistemas).
 

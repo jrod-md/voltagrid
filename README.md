@@ -66,7 +66,7 @@ Más detalle en [docs/arquitectura.md](docs/arquitectura.md).
 | Sensor | `wokwi-dht22` (SDA) | GP15 | Temperatura del cargador (°C) y humedad |
 | Sensor (IRQ) | `wokwi-pushbutton` verde | GP10 | Conectar/desconectar carro en bahía A (alterna) |
 | Sensor (IRQ) | `wokwi-pushbutton` azul | GP11 | Conectar/desconectar carro en bahía B (alterna) |
-| Sensor (IRQ) | `wokwi-pushbutton` rojo | GP12 | Paro de emergencia |
+| Sensor (IRQ) | `wokwi-pushbutton` rojo | GP12 | Paro de emergencia; sostenido 5 s en una segunda pulsación, lo libera (sirve sin internet) |
 | Sensor (IRQ) | `wokwi-slide-switch` | GP9 | Enlace de red: derecha = con internet, izquierda = simula caída |
 | Actuador | `wokwi-relay-module` | GP16 | Contactor bahía A |
 | Actuador | `wokwi-relay-module` | GP17 | Contactor bahía B |
@@ -104,6 +104,7 @@ Si tampoco se va a usar Wokwi, `-Simulador` agrega una estación virtual que pub
 |---|---|
 | `.\iniciar.ps1 -Logs` | Muestra el registro del puente en vivo |
 | `.\iniciar.ps1 -Detener` | Apaga todo; los datos quedan en `datos/voltagrid.db` |
+| `.\iniciar.ps1 -SinNavegador` | No abre el panel (por defecto solo se abre si no estaba corriendo) |
 | `docker compose up -d --build` | Lo mismo que `iniciar.ps1` en macOS o Linux |
 | `docker compose -f compose.yml -f compose.offline.yml up -d --build` | Modo sin internet en macOS o Linux |
 
@@ -131,6 +132,7 @@ El switch del circuito es el enlace de red. A la izquierda el Pico apaga el WiFi
 | El Pico no llega al panel | El firmware es del otro modo. Correr `iniciar` en el modo que se quiere, cerrar la pestaña *Wokwi Simulator* y volver a arrancarla. |
 | `No se pudo conectar al Pico en localhost:4000` (solo `cargar_wokwi.py`) | Wokwi dejó el puerto trabado. Cerrar la pestaña *Wokwi Simulator* y volver a correr `Wokwi: Start Simulator`. |
 | `Error loading webview ... Could not register service worker` | Error de VS Code. Cerrar todas las ventanas de VS Code y volver a abrir el proyecto. |
+| Se cambió de red (por ejemplo, a un hotspot) y el Pico de Wokwi no conecta | Cerrar todas las ventanas de VS Code y volver a abrir el proyecto. Conviene conectarse a la red antes de abrir VS Code. |
 | La terminal muestra un circuito o programa viejo | Hay otro `wokwi.toml` seleccionado. `Wokwi: Select Config File` → `wokwi/wokwi.toml`. |
 | Nada de lo anterior funciona el día de la exposición | `.\iniciar.ps1 -Offline -Simulador` levanta una estación virtual con la misma lógica del firmware. |
 
@@ -144,7 +146,21 @@ pytest
 ruff check .
 ```
 
-La suite tiene 91 pruebas que cubren lógica, buffer, validación, base de datos, Adafruit, API y puente.
+La suite tiene 127 pruebas que cubren lógica, botón de paro, buffer, validación, base de datos, Adafruit, API, puente y el firmware armado para Wokwi.
+
+Prueba de punta a punta con Docker (broker, puente y estación simulada, con una caída de red y un reinicio del puente). Corre aparte en los puertos 18080 y 11883 con una base temporal, así que no toca la instancia en uso:
+
+```powershell
+python herramientas/prueba_e2e.py
+```
+
+Con VoltaGrid corriendo con internet, esto compara cada feed de Adafruit IO con lo guardado en la base; `--comando` prueba además un comando desde Adafruit hasta el Pico:
+
+```powershell
+docker compose exec puente python herramientas/verificar_adafruit.py --comando
+```
+
+GitHub Actions corre el lint, las pruebas y la prueba de punta a punta en cada push y pull request (`.github/workflows/pruebas.yml`).
 
 ## Seguridad
 

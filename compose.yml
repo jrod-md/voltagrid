@@ -14,7 +14,7 @@ services:
       HTTP_PUERTO: "8080"
       DB_RUTA: /app/datos/voltagrid.db
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${VOLTAGRID_WEB:-8080}:8080"
     volumes:
-      - ./datos:/app/datos
+      - ${VOLTAGRID_DATOS:-./datos}:/app/datos
     restart: unless-stopped

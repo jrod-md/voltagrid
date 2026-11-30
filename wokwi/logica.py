@@ -230,6 +230,7 @@ class Estacion:
         self.limite = LIMITE_RED_KW
         self.modo = "normal"
         self.emergencia = False
+        self.paro_armado = False
         self.falla = False
         self.estado = "NORMAL"
         self.bahias = {"A": Bahia("A"), "B": Bahia("B")}
@@ -265,6 +266,29 @@ class Estacion:
         for nombre in self.bahias:
             self.bahias[nombre].kw = 0.0
         return [{"tipo": "emergencia"}]
+
+    def liberar_emergencia(self):
+        """Quita la emergencia (comando reset o botón rojo sostenido)."""
+        self.paro_armado = False
+        if not self.emergencia:
+            return []
+        self.emergencia = False
+        return [{"tipo": "emergencia_liberada"}]
+
+    def pulsar_paro(self):
+        """Pulsación del botón rojo: para, o arma la liberación si ya estaba parada.
+
+        La pulsación que activa el paro nunca lo libera, aunque se quede hundida:
+        hay que soltar el botón y volver a pulsarlo.
+        """
+        self.paro_armado = self.emergencia
+        return self.activar_emergencia()
+
+    def sostener_paro(self):
+        """El botón rojo cumplió el tiempo sostenido: libera si estaba armado."""
+        if not self.paro_armado:
+            return []
+        return self.liberar_emergencia()
 
     def aplicar_comando(self, cmd):
         """Aplica un comando MQTT. Devuelve (ok, detalle, eventos)."""
@@ -309,13 +333,11 @@ class Estacion:
                     ok = False
                     detalle = "Modo inválido"
             elif nombre == "reset":
-                if self.emergencia:
-                    self.emergencia = False
-                    ok = True
+                ok = True
+                eventos.extend(self.liberar_emergencia())
+                if eventos:
                     detalle = "Emergencia liberada"
-                    eventos.append({"tipo": "emergencia_liberada"})
                 else:
-                    ok = True
                     detalle = "Sin emergencia activa"
             elif nombre == "ping":
                 ok = True

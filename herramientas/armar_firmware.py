@@ -109,6 +109,9 @@ def main():
     parser.add_argument(
         "--local", action="store_true", help="Pico conectado al broker local de Docker"
     )
+    parser.add_argument(
+        "--salida", type=Path, default=SALIDA, help="dónde escribir el .uf2 (para pruebas)"
+    )
     args = parser.parse_args()
 
     if not BASE.exists():
@@ -116,10 +119,10 @@ def main():
     contenido = archivos(args.local)
     imagen = imagen_littlefs(contenido)
     firmware = BASE.read_bytes() + bloques_uf2(imagen, INICIO_FS)
-    SALIDA.write_bytes(firmware)
+    args.salida.write_bytes(firmware)
     destino = "broker local" if args.local else "EMQX Cloud"
-    print("Firmware listo ({}): wokwi/{} con {}".format(
-        destino, SALIDA.name, ", ".join(sorted(contenido))))
+    print("Firmware listo ({}): {} con {}".format(
+        destino, args.salida.name, ", ".join(sorted(contenido))))
 
 
 if __name__ == "__main__":

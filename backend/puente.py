@@ -200,8 +200,9 @@ def main():
                 logging.warning("Adafruit IO: %s", msg.payload.decode("utf-8", "replace"))
                 return
             feed = msg.topic.rsplit("/", 1)[-1]
-            cmd = traducir_comando(feed, msg.payload.decode("utf-8", "replace"))
-            if cmd:
+            valor = msg.payload.decode("utf-8", "replace")
+            cmd = traducir_comando(feed, valor)
+            if cola_aio.recibido(feed, valor) and cmd:
                 puente.enviar_comando(cmd, "adafruit")
                 logging.info("Comando de Adafruit IO: %s", cmd)
 

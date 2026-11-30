@@ -56,17 +56,13 @@ Este documento explica cómo dejar listos EMQX Cloud y Adafruit IO para VoltaGri
    AIO_CLAVE=tu_aio_key
    ```
 
-4. Crear un dashboard llamado **VoltaGrid** con estos bloques:
-   - Gauge `solar-kw` (rango 0–6).
-   - Gauge `edificio-kw` (rango 0–8).
-   - Line chart `carga-total-kw`.
-   - Gauge `bahia-a-soc` y `bahia-b-soc` (rango 0–100).
-   - Gauge `temperatura` (rango 0–80, alerta a 45 y 60).
-   - Text `estado`.
-   - Stream `eventos`.
-   - Momentary buttons que envían al feed `comandos` los valores `pausar_A`, `reanudar_A`, `pausar_B`, `reanudar_B`, `reset`.
-   - Toggle con on `solar_on` y off `solar_off` al feed `comandos`.
-   - Slider 3–22 paso 0.5 al feed `limite-red`.
+4. Armar el dashboard **VoltaGrid** con los 10 feeds ya creados y el puente corriendo con internet:
+
+   ```
+   docker compose exec puente python herramientas/dashboard_adafruit.py
+   ```
+
+   Crea o actualiza los 15 bloques, los enlaza a su feed y los ordena. Se puede repetir sin duplicar nada.
 
 ### Límites del plan gratis
 
