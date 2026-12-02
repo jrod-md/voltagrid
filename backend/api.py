@@ -8,6 +8,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
+from .explorador import ErrorConsulta, Explorador
+
 RAIZ = Path(__file__).resolve().parents[1]
 
 TIPOS = {
@@ -25,6 +27,7 @@ TIPOS = {
 RUTAS_GET = {
     "/api/estado", "/api/historial", "/api/eventos", "/api/sesiones",
     "/api/comandos", "/api/resumen", "/api/stream",
+    "/api/bd", "/api/bd/filas",
 }
 
 COMANDOS_VALIDOS = {"pausar", "reanudar", "limite", "modo", "reset", "ping"}
@@ -93,6 +96,7 @@ class Difusor:
 def crear_servidor(app, host, puerto, web_dir=None):
     """Crea el servidor HTTP con las rutas del puente."""
     raiz_web = Path(web_dir) if web_dir else RAIZ / "web"
+    explorador = Explorador(app.db)
 
     class Handler(BaseHTTPRequestHandler):
         server_version = "VoltaGrid/1.0"
@@ -148,10 +152,27 @@ def crear_servidor(app, host, puerto, web_dir=None):
                 self._resumen()
             elif camino == "/api/stream":
                 self._stream()
+            elif camino == "/api/bd":
+                self._explorar(explorador.tablas)
+            elif camino == "/api/bd/filas":
+                self._explorar(
+                    explorador.filas, params.get("tabla", [""])[0],
+                    self._entero(params, "limite", 50, 1, 200),
+                    self._entero(params, "desplazar", 0, 0, 10_000_000))
+            elif camino == "/bd":
+                self._estatico("/bd.html")
             elif camino.startswith("/api/"):
                 self._json(404, {"error": "no existe"})
             else:
                 self._estatico(camino)
+
+        def _explorar(self, funcion, *args):
+            try:
+                datos = funcion(*args)
+            except ErrorConsulta as error:
+                self._json(400, {"error": str(error)})
+                return
+            self._json(200, datos)
 
         def _resumen(self):
             energia = app.db.energia_hoy()
@@ -224,6 +245,12 @@ def crear_servidor(app, host, puerto, web_dir=None):
             camino = urlparse(self.path).path
             if camino == "/api/comando":
                 self._comando()
+            elif camino == "/api/bd/consulta":
+                ok, datos = self._leer_json(8192)
+                if ok and isinstance(datos, dict):
+                    self._explorar(explorador.consulta, datos.get("sql"))
+                elif ok:
+                    self._json(400, {"error": "JSON inválido"})
             elif camino in RUTAS_GET:
                 self._json(405, {"error": "método no soportado"})
             elif camino.startswith("/api/"):
@@ -231,19 +258,25 @@ def crear_servidor(app, host, puerto, web_dir=None):
             else:
                 self._json(405, {"error": "método no soportado"})
 
-        def _comando(self):
+        def _leer_json(self, maximo):
+            """Cuerpo JSON como (True, datos); si falla, responde y da (False, None)."""
             try:
                 largo = int(self.headers.get("Content-Length", 0))
             except (TypeError, ValueError):
                 largo = 0
-            if largo > 2048:
+            if largo > maximo:
                 self._json(413, {"error": "cuerpo demasiado grande"})
-                return
+                return False, None
             cuerpo = self.rfile.read(largo) if largo > 0 else b""
             try:
-                datos = json.loads(cuerpo.decode("utf-8"))
+                return True, json.loads(cuerpo.decode("utf-8"))
             except (ValueError, UnicodeDecodeError):
                 self._json(400, {"error": "JSON inválido"})
+                return False, None
+
+        def _comando(self):
+            leido, datos = self._leer_json(2048)
+            if not leido:
                 return
             ok, error = validar_comando_web(datos)
             if not ok:

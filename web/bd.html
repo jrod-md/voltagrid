@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VoltaGrid · Base de datos</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c1a18'/%3E%3Cpath d='M18 4 8 18h7l-2 10 10-14h-7z' fill='%23ff7a2e'/%3E%3C/svg%3E">
+  <link rel="preload" href="fuentes/Urbanist.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="bd.css">
+</head>
+<body class="bd">
+  <header class="cabecera">
+    <div class="marca">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M18 4 8 18h7l-2 10 10-14h-7z"/></svg>
+      <span>VoltaGrid</span>
+    </div>
+    <div class="cabecera__estado">
+      <span id="pill-vivo" class="pill" role="status"><i></i><span>Conectando</span></span>
+      <span class="pill">Solo lectura</span>
+      <a class="pill pill--enlace" href="/">Ir al panel</a>
+    </div>
+  </header>
+
+  <main>
+    <nav class="tarjeta tablas" aria-label="Tablas">
+      <h1 id="archivo">Base de datos</h1>
+      <p id="peso">SQLite</p>
+      <ul id="tablas"></ul>
+    </nav>
+
+    <section class="tarjeta visor" aria-label="Contenido">
+      <div class="visor__cabeza">
+        <div class="pestanas" role="tablist">
+          <button role="tab" id="tab-datos" aria-controls="p-datos" aria-selected="true">Datos</button>
+          <button role="tab" id="tab-estructura" aria-controls="p-estructura" aria-selected="false" tabindex="-1">Estructura</button>
+          <button role="tab" id="tab-sql" aria-controls="p-sql" aria-selected="false" tabindex="-1">SQL</button>
+        </div>
+        <label class="fechas"><input type="checkbox" id="fechas" checked> Fechas legibles</label>
+        <button class="btn btn--gris" id="pausa" aria-pressed="false">Pausar</button>
+      </div>
+
+      <div role="tabpanel" id="p-datos" class="panel" aria-labelledby="tab-datos">
+        <p class="sentencia"><code id="sentencia"></code></p>
+        <div class="rejilla" tabindex="0" aria-label="Filas de la tabla" id="rejilla"></div>
+        <div class="paginas">
+          <span id="rango"></span>
+          <button class="btn btn--gris" id="nuevas">Más nuevas</button>
+          <button class="btn btn--gris" id="viejas">Más viejas</button>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="p-estructura" class="panel" aria-labelledby="tab-estructura" hidden>
+        <div class="rejilla" tabindex="0" aria-label="Estructura de la tabla">
+          <div id="estructura"></div>
+          <pre id="crear"></pre>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="p-sql" class="panel" aria-labelledby="tab-sql" hidden>
+        <form id="form-sql">
+          <label for="sql">Consulta SELECT</label>
+          <textarea id="sql" rows="4" spellcheck="false" maxlength="4000">SELECT id, tipo, bahia, datos FROM eventos ORDER BY id DESC LIMIT 10</textarea>
+          <div class="acciones">
+            <button class="btn btn--tinta" type="submit">Ejecutar</button>
+            <button class="btn btn--gris" type="button" data-sql="SELECT tipo, COUNT(*) AS veces FROM eventos GROUP BY tipo ORDER BY veces DESC">Eventos por tipo</button>
+            <button class="btn btn--gris" type="button" data-sql="SELECT bahia, COUNT(*) AS sesiones, ROUND(SUM(kwh), 2) AS kwh, ROUND(SUM(kwh_solar), 2) AS kwh_solar FROM sesiones GROUP BY bahia">Energía por bahía</button>
+            <button class="btn btn--gris" type="button" data-sql="SELECT origen, comando, estado, COUNT(*) AS veces FROM comandos GROUP BY origen, comando, estado">Órdenes por origen</button>
+          </div>
+        </form>
+        <p id="sql-estado" role="status"></p>
+        <div class="rejilla" tabindex="0" aria-label="Resultado" id="resultado"></div>
+      </div>
+    </section>
+  </main>
+  <script src="bd.js"></script>
+</body>
+</html>

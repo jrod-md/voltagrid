@@ -48,6 +48,8 @@ ol, ul { list-style: none; padding: 0; }
   display: inline-flex; align-items: center; gap: 8px;
   min-height: 36px; padding: 0 14px; border-radius: 99px; background: var(--papel);
 }
+.pill--enlace { color: inherit; text-decoration: none; font-weight: 600; transition: background 0.18s, color 0.18s; }
+.pill--enlace:hover { background: var(--tinta); color: var(--papel); }
 .pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--linea); }
 .pill.ok i { background: var(--verde); }
 .pill.mal { color: var(--rojo); font-weight: 600; }
