@@ -24,7 +24,7 @@ Una microred con dos bahías de carga, panel solar y conexión a la red, control
 
 ## Capturas
 
-Panel web local: potencia disponible, estado de cada bahía, control del límite y modo solar, registro e histórico:
+Panel web local con dos carros cargando: la pintura avanza con la batería, y arriba se ve cuánto viene del sol y cuánto de la red (datos de la estación simulada, que usa la misma lógica del firmware):
 
 ![Panel web de VoltaGrid](capturas/05_panel_web.png)
 
@@ -197,13 +197,3 @@ En `requirements-dev.txt` (además de las anteriores):
 - `pytest`: pruebas automatizadas.
 - `ruff`: linter y formateador.
 - `amqtt`: broker MQTT local solo para pruebas (`herramientas/broker_local.py`).
-
-## Equipo
-
-Desarrollo de Software VIII — Universidad Tecnológica de Panamá.
-
-- Alexander Aguilar
-- Jhezrrel Delgado
-- Rachel Mejía
-- Rubén Spagniolo
-- José Rodríguez
