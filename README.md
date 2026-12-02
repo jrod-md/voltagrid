@@ -24,6 +24,14 @@ Una microred con dos bahías de carga, panel solar y conexión a la red, control
 
 ## Capturas
 
+Panel web local: potencia disponible, estado de cada bahía, control del límite y modo solar, registro e histórico:
+
+![Panel web de VoltaGrid](capturas/05_panel_web.png)
+
+Base de datos SQLite en vivo (`/bd`), de solo lectura: tablas, filas nuevas resaltadas, estructura y consultas SELECT:
+
+![Base de datos en vivo](capturas/06_base_de_datos_en_vivo.png)
+
 Circuito en Wokwi con dos carros cargando (relés activos, LCD con el SOC y la potencia de cada bahía):
 
 ![Circuito con dos carros cargando](capturas/02_circuito_dos_carros.png)
